@@ -15,7 +15,6 @@
 - Validate the PSK at startup and hide it in the user interface
 - Active checks are optional
 - Dutch and English descriptions for all options
-- Prebuilt images, so Home Assistant no longer builds the app itself
 
 ## Update
 
