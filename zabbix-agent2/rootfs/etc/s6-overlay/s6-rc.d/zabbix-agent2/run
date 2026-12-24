@@ -42,7 +42,8 @@ if bashio::config.has_value 'tlspsk_identity' \
     psk_identity=$(bashio::config 'tlspsk_identity')
     psk_secret=$(bashio::config 'tlspsk_secret')
 
-    if [[ ! "${psk_secret}" =~ ^([0-9a-fA-F]{2}){16,256}$ ]]; then
+    if [[ ! "${psk_secret}" =~ ^([0-9a-fA-F]{2})+$ ]] \
+        || [[ "${#psk_secret}" -lt 32 || "${#psk_secret}" -gt 512 ]]; then
         bashio::exit.nok \
             "tlspsk_secret must be 32 to 512 hexadecimal characters (e.g. 'openssl rand -hex 32')"
     fi
