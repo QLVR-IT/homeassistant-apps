@@ -1,0 +1,30 @@
+configuration:
+  server:
+    name: Zabbix server (passive checks)
+    description: >-
+      IP address, CIDR range or DNS name of the Zabbix server or proxy that may
+      query this agent on port 10050. Separate multiple values with commas.
+  serveractive:
+    name: Zabbix server (active checks)
+    description: >-
+      Address of the Zabbix server or proxy the agent sends data to, optionally
+      with a port (default 10051). Leave empty to disable active checks.
+  hostname:
+    name: Hostname
+    description: Must exactly match the host name configured in Zabbix.
+  tlspsk_identity:
+    name: PSK identity
+    description: Must match the PSK identity of the host in Zabbix.
+  tlspsk_secret:
+    name: PSK secret
+    description: >-
+      Pre-shared key of 32 to 512 hexadecimal characters. Leave both PSK fields
+      empty to connect without encryption.
+  debug_level:
+    name: Debug level
+    description: From 0 (basic information) to 5 (extended debugging).
+  allow_remote_commands:
+    name: Allow remote commands
+    description: >-
+      Allow Zabbix to run shell commands in the app container (system.run).
+      Keep disabled unless you need it.

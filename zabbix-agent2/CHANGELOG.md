@@ -1,3 +1,28 @@
+# [3.0.0] - 2026-12-24
+
+## Breaking changes
+
+- Update Zabbix Agent 2 to version 8.0.1 (LTS)
+- Remote commands (`system.run`) are now disabled by default. Enable
+  `allow_remote_commands` if you use them
+- Remove access to the hardware, Docker API, D-Bus, host processes, Supervisor
+  API and Home Assistant API. Docker and systemd items no longer work
+
+## New
+
+- Run the agent as an unprivileged user
+- Encryption is optional: leave both PSK options empty to disable it
+- Validate the PSK at startup and hide it in the user interface
+- Active checks are optional
+- Dutch and English descriptions for all options
+- Prebuilt images, so Home Assistant no longer builds the app itself
+
+## Update
+
+- Update to Home Assistant Community App: Base Image 22.0.0
+- Replace `build.yaml` with the Dockerfile, as required by current Supervisor versions
+- Stop the app when the agent fails, so the Home Assistant watchdog can restart it
+
 # [2.4.0] - 2026-01-07
 
 ## Update

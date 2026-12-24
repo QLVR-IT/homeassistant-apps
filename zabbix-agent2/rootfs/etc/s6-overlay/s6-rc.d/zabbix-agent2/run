@@ -1,0 +1,70 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Generate the Zabbix agent 2 configuration and start the agent
+# ==============================================================================
+declare agent_hostname
+declare config_file
+declare psk_file
+declare psk_identity
+declare psk_secret
+declare server
+
+config_file=/etc/zabbix/zabbix_agent2.conf
+psk_file=/etc/zabbix/zabbix_agent2.psk
+
+server=$(bashio::config 'server')
+agent_hostname=$(bashio::config 'hostname')
+
+{
+    echo "LogType=console"
+    echo "DebugLevel=$(bashio::config 'debug_level' '3')"
+    echo "Server=${server}"
+    echo "Hostname=${agent_hostname}"
+    echo "RefreshActiveChecks=30"
+
+    if bashio::config.has_value 'serveractive'; then
+        echo "ServerActive=$(bashio::config 'serveractive')"
+    fi
+
+    # Without an AllowKey rule the agent denies system.run[*] by default
+    if bashio::config.true 'allow_remote_commands'; then
+        echo "AllowKey=system.run[*]"
+        echo "Plugins.SystemRun.LogRemoteCommands=1"
+    fi
+    echo 'DenyKey=vfs.file.contents["/sys/class/net/*/speed"]'
+    echo "DenyKey=system.sw.packages.get"
+} > "${config_file}"
+
+if bashio::config.has_value 'tlspsk_identity' \
+    && bashio::config.has_value 'tlspsk_secret'; then
+    psk_identity=$(bashio::config 'tlspsk_identity')
+    psk_secret=$(bashio::config 'tlspsk_secret')
+
+    if [[ ! "${psk_secret}" =~ ^([0-9a-fA-F]{2}){16,256}$ ]]; then
+        bashio::exit.nok \
+            "tlspsk_secret must be 32 to 512 hexadecimal characters (e.g. 'openssl rand -hex 32')"
+    fi
+
+    (umask 077 && echo "${psk_secret}" > "${psk_file}")
+    chown zabbix:zabbix "${psk_file}"
+
+    {
+        echo "TLSConnect=psk"
+        echo "TLSAccept=psk"
+        echo "TLSPSKIdentity=${psk_identity}"
+        echo "TLSPSKFile=${psk_file}"
+    } >> "${config_file}"
+elif bashio::config.has_value 'tlspsk_identity' \
+    || bashio::config.has_value 'tlspsk_secret'; then
+    bashio::exit.nok "Set both tlspsk_identity and tlspsk_secret, or neither"
+else
+    bashio::log.warning "No PSK configured: traffic to Zabbix is NOT encrypted"
+fi
+
+bashio::log.info "Zabbix server: ${server}"
+bashio::log.info "Hostname:      ${agent_hostname}"
+bashio::log.info "Starting Zabbix agent 2..."
+
+exec s6-setuidgid zabbix \
+    /usr/sbin/zabbix_agent2 --foreground --config "${config_file}"

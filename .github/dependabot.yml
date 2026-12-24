@@ -1,0 +1,16 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: docker
+    directory: /zabbix-agent2
+    schedule:
+      interval: weekly
+    ignore:
+      # Stay on the 8.0 LTS release
+      - dependency-name: zabbix/zabbix-agent2
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
