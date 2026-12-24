@@ -14,6 +14,4 @@ Monitor je Home Assistant-host met Zabbix 8.0 LTS.
 
 1. Verhoog `version` in `config.yaml` van de app.
 2. Beschrijf de wijzigingen in `CHANGELOG.md`.
-3. Merge naar `main`. GitHub Actions bouwt en publiceert dan de image.
-
-Een versie die al gepubliceerd is, wordt niet overschreven.
+3. Merge naar `main`. Home Assistant toont de update en bouwt de app zelf vanuit deze repository.
