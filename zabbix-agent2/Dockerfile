@@ -1,22 +1,25 @@
-# Global arg for HA/Supervisor or local build
-ARG BUILD_FROM=ghcr.io/hassio-addons/base:19.0.0
+# Official Zabbix agent 2 build, only used as the source of the binary.
+# Keep its Alpine release in line with that of the base image below.
+FROM zabbix/zabbix-agent2:alpine-8.0.1 AS zabbix
 
-# Stage offical Zabbix Agent2 (7.4.x) on Alpine
-FROM zabbix/zabbix-agent2:alpine-7.4-latest AS zbx
+FROM ghcr.io/hassio-addons/base:22.0.0
 
-# Home Assistant Community Add-on: Base Image (via BUILD_FROM)
-FROM ${BUILD_FROM}
+RUN \
+    apk add --no-cache \
+        ca-certificates \
+        pcre2 \
+    && addgroup -S zabbix \
+    && adduser -S -D -H -h /var/lib/zabbix -s /sbin/nologin -G zabbix zabbix \
+    && mkdir -p /etc/zabbix
 
-# Base tools/certs and paths
-RUN apk add --no-cache ca-certificates pcre2 bash \
- && mkdir -p /etc/zabbix /usr/lib/zabbix
+COPY --from=zabbix /usr/sbin/zabbix_agent2 /usr/sbin/zabbix_agent2
 
-# Copy agent2 binary from Zabbix-stage
-COPY --from=zbx /usr/sbin/zabbix_agent2 /usr/sbin/zabbix_agent2
+# Fail the build when the binary does not match the libraries of the base image
+RUN /usr/sbin/zabbix_agent2 --version
 
-# Copy run script
-COPY run.sh /
-RUN chmod a+x /run.sh
+COPY rootfs /
 
-# Start
-CMD [ "/run.sh" ]
+LABEL \
+    org.opencontainers.image.title="Home Assistant App: Zabbix Agent 2" \
+    org.opencontainers.image.description="Monitor your Home Assistant host with Zabbix" \
+    org.opencontainers.image.source="https://github.com/QLVR-IT/homeassistant-apps"

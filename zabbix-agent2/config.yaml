@@ -1,36 +1,29 @@
-init: false
-version: 2.4.0
-name: Zabbix Agent2
+# https://developers.home-assistant.io/docs/apps/configuration
+name: Zabbix Agent 2
+version: "3.0.0"
 slug: zabbix_agent2
-description: Zabbix Agent2 Addon for Home Assistant
-url: https://github.com/QLVR-IT/ha-addons/tree/main/zabbix-agent2
-advanced: true
+description: Monitor your Home Assistant host with Zabbix 8.0 LTS
+url: https://github.com/QLVR-IT/homeassistant-apps/tree/main/zabbix-agent2
+image: ghcr.io/qlvr-it/app-zabbix-agent2
 arch:
   - aarch64
   - amd64
-host_network: true
-host_ipc: true
-host_pid: true
-full_access: true
-host_dbus: true
-docker_api: true
-hassio_api: true
-homeassistant_api: true
+init: false
 startup: system
-boot: auto
+# Needed to report the network interfaces of the host; the agent listens on 10050
+host_network: true
+breaking_versions:
+  - "3.0.0"
 options:
-  server: zabbix.example.com
-  serveractive: zabbix.example.com
+  server: null
   hostname: HomeAssistant
-  tlspsk_identity: ""
-  tlspsk_secret: ""
   debug_level: 3
+  allow_remote_commands: false
 schema:
   server: str
-  serveractive: str
+  serveractive: str?
   hostname: str
-  tlspsk_identity: str
-  tlspsk_secret: str
-  debug_level: int
-ports:
-  "10050/tcp": 10050
+  tlspsk_identity: str?
+  tlspsk_secret: password?
+  debug_level: int(0,5)
+  allow_remote_commands: bool

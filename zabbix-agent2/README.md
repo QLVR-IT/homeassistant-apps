@@ -1,13 +1,9 @@
-# Home Assistant Add-on: Zabbix Agent 2
+# Home Assistant App: Zabbix Agent 2
 
-This add-on runs the Zabbix Agent 2 inside Home Assistant, configurable with parameters like server, hostname, and TLS settings.
+Monitor your Home Assistant host with Zabbix 8.0 LTS.
 
-## Configuration
+This app runs the official Zabbix agent 2 on your Home Assistant host and
+reports CPU, memory, disk and network metrics to your Zabbix server. It supports
+passive and active checks, with optional PSK encryption.
 
-```yaml
-server: "zabbix.example.com"
-serveractive: "zabbix.example.com"
-hostname: "HomeAssistant"
-tlspsk_identity: "PSK_ID"
-tlspsk_secret: "PSK_SECRET"
-debug_level: 3
+See the [documentation](DOCS.md) for installation and configuration.

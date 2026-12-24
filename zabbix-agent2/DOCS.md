@@ -1,0 +1,59 @@
+# Home Assistant App: Zabbix Agent 2
+
+## Setup
+
+1. Generate a pre-shared key on any Linux machine:
+
+   ```bash
+   openssl rand -hex 32
+   ```
+
+2. Configure the app and start it:
+
+   ```yaml
+   server: 192.0.2.10
+   serveractive: 192.0.2.10
+   hostname: HomeAssistant
+   tlspsk_identity: homeassistant
+   tlspsk_secret: <the generated key>
+   debug_level: 3
+   allow_remote_commands: false
+   ```
+
+3. In Zabbix, go to **Data collection > Hosts** and create a host:
+   - **Host name**: the same value as `hostname`, case sensitive.
+   - **Templates**: `Linux by Zabbix agent` (passive) or
+     `Linux by Zabbix agent active` (active). Do not link both.
+   - **Interfaces**: an agent interface with the IP address of Home Assistant
+     and port `10050`. Only needed for passive checks.
+   - **Encryption**: select PSK for connections to and from the host, and enter
+     the same identity and key.
+
+Passive checks need TCP port 10050 open from Zabbix to Home Assistant. Active
+checks need TCP port 10051 open from Home Assistant to Zabbix.
+
+## Options
+
+| Option | Required | Description |
+| --- | --- | --- |
+| `server` | yes | Addresses that may query the agent (passive checks) |
+| `serveractive` | no | Address the agent sends data to (active checks) |
+| `hostname` | yes | Host name as configured in Zabbix |
+| `tlspsk_identity` | no | PSK identity |
+| `tlspsk_secret` | no | PSK, 32 to 512 hexadecimal characters |
+| `debug_level` | yes | Log level from 0 to 5, default 3 |
+| `allow_remote_commands` | yes | Allow `system.run` items, default `false` |
+
+Use an IP address if Home Assistant cannot resolve the DNS name of your server.
+Without a PSK the connection is not encrypted.
+
+## Limitations
+
+- The agent runs in a container as an unprivileged user. It reports the CPU,
+  memory, load and network interfaces of the host, but process items only cover
+  the container itself.
+- The `/` filesystem of the container is stored on the data disk of Home
+  Assistant, so its usage reflects that disk.
+- `system.sw.packages.get` and the speed of network interfaces are disabled.
+- Docker, systemd and S.M.A.R.T. items are not available, because they would
+  require elevated access to the host.

@@ -1,0 +1,30 @@
+configuration:
+  server:
+    name: Zabbix-server (passieve checks)
+    description: >-
+      IP-adres, CIDR-reeks of DNS-naam van de Zabbix-server of -proxy die deze
+      agent op poort 10050 mag bevragen. Scheid meerdere waarden met komma's.
+  serveractive:
+    name: Zabbix-server (actieve checks)
+    description: >-
+      Adres van de Zabbix-server of -proxy waar de agent gegevens naartoe stuurt,
+      eventueel met poort (standaard 10051). Leeg laten schakelt actieve checks uit.
+  hostname:
+    name: Hostnaam
+    description: Moet exact overeenkomen met de hostnaam in Zabbix.
+  tlspsk_identity:
+    name: PSK-identiteit
+    description: Moet overeenkomen met de PSK-identiteit van de host in Zabbix.
+  tlspsk_secret:
+    name: PSK-sleutel
+    description: >-
+      Gedeelde sleutel van 32 tot 512 hexadecimale tekens. Laat beide PSK-velden
+      leeg om zonder versleuteling te verbinden.
+  debug_level:
+    name: Debugniveau
+    description: Van 0 (basisinformatie) tot 5 (uitgebreide debuginformatie).
+  allow_remote_commands:
+    name: Opdrachten op afstand toestaan
+    description: >-
+      Laat Zabbix shellopdrachten uitvoeren in de container van de app
+      (system.run). Laat uitgeschakeld tenzij je dit nodig hebt.

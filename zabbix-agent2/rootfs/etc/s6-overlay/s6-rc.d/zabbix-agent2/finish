@@ -1,0 +1,21 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Stop the container when the agent exits, so Home Assistant notices the failure
+# ==============================================================================
+declare exit_code=${1}
+declare exit_signal=${2}
+
+bashio::log.info "Zabbix agent 2 stopped (exit code ${exit_code}, signal ${exit_signal})"
+
+# 256 means the process was killed by a signal
+if [[ "${exit_code}" -eq 256 ]]; then
+    exit_code=$((128 + exit_signal))
+fi
+
+# 143 is SIGTERM: a regular shutdown
+if [[ "${exit_code}" -ne 143 ]]; then
+    echo "${exit_code}" > /run/s6-linux-init-container-results/exitcode
+fi
+
+exec /run/s6/basedir/bin/halt
