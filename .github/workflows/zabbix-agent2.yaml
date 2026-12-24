@@ -31,7 +31,7 @@ jobs:
           path: ./${{ env.APP }}
 
       - name: Lint shell scripts
-        run: shellcheck "${APP}"/rootfs/etc/s6-overlay/s6-rc.d/*/{run,finish}
+        run: shellcheck "${APP}"/rootfs/usr/bin/* "${APP}"/rootfs/etc/s6-overlay/s6-rc.d/*/{run,finish}
 
   build:
     name: Build ${{ matrix.arch }}

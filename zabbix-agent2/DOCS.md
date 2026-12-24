@@ -32,6 +32,25 @@
 Passive checks need TCP port 10050 open from Zabbix to Home Assistant. Active
 checks need TCP port 10051 open from Home Assistant to Zabbix.
 
+## Monitor Home Assistant itself
+
+The app also reports whether Home Assistant responds, available updates for Home
+Assistant, the operating system, the Supervisor and apps, apps that stopped
+unexpectedly, and problems found by the Supervisor.
+
+1. Download [zabbix-template.yaml](https://raw.githubusercontent.com/QLVR-IT/homeassistant-apps/main/zabbix-agent2/zabbix-template.yaml).
+2. In Zabbix, go to **Data collection > Templates**, select **Import** and choose
+   the file.
+3. Link the template `Home Assistant by Zabbix agent active` to the host, next to
+   the Linux template.
+
+This template uses active checks, so `serveractive` must be set. An app counts as
+stopped unexpectedly if it failed, or if it is stopped while **Start on boot** is
+enabled. Exclude apps with the macro `{$HA.APP.NOT_MATCHES}`.
+
+The data is refreshed every minute. The app can only read information from the
+Supervisor; it cannot change anything.
+
 ## Options
 
 | Option | Required | Description |

@@ -1,3 +1,14 @@
+# [3.1.0] - 2026-12-24
+
+## New
+
+- Monitor Home Assistant itself: availability, updates, stopped apps and problems
+- Add a template for Zabbix 8.0, see the documentation
+
+## Fix
+
+- Accept valid PSK secrets: version 3.0.0 rejected all of them
+
 # [3.0.0] - 2026-12-24
 
 ## Breaking changes

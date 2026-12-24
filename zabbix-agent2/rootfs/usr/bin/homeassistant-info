@@ -1,0 +1,67 @@
+#!/usr/bin/env bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Print the state of Home Assistant as JSON
+# ==============================================================================
+declare app
+declare apps
+declare core
+declare online
+declare os
+declare resolution
+declare scheme
+declare slug
+declare status
+declare supervisor
+declare unexpected
+
+core=$(bashio::api.supervisor GET /core/info false)
+supervisor=$(bashio::api.supervisor GET /supervisor/info false)
+os=$(bashio::api.supervisor GET /os/info false)
+resolution=$(bashio::api.supervisor GET /resolution/info false)
+
+# Any response other than a server error means Home Assistant is running
+scheme=$(jq -r 'if .ssl then "https" else "http" end' <<< "${core}")
+status=$(curl --silent --insecure --max-time 10 --output /dev/null \
+    --write-out '%{http_code}' \
+    "${scheme}://$(jq -r '"\(.ip_address):\(.port)"' <<< "${core}")/manifest.json") || true
+online=0
+if [[ "${status}" -ge 200 && "${status}" -lt 500 ]]; then
+    online=1
+fi
+
+# An app should run if it starts at boot and is not a one-time task
+unexpected='[]'
+apps=$(jq -r '.addons[] | select(.state == "stopped" or .state == "error" or .state == "unknown") | .slug' <<< "${supervisor}")
+for slug in ${apps}; do
+    app=$(bashio::api.supervisor GET "/addons/${slug}/info" false)
+    unexpected=$(jq -c --argjson app "${app}" \
+        'if $app.state == "error" or ($app.boot == "auto" and $app.startup != "once")
+         then . + [$app.slug] else . end' <<< "${unexpected}")
+done
+
+jq -nc \
+    --argjson online "${online}" \
+    --argjson core "${core}" \
+    --argjson supervisor "${supervisor}" \
+    --argjson os "${os}" \
+    --argjson resolution "${resolution}" \
+    --argjson unexpected "${unexpected}" '
+    def versions: {
+        version: (.version // ""),
+        version_latest: (.version_latest // ""),
+        update: (if .update_available then 1 else 0 end)
+    };
+    {
+        core: ($core | versions + {online: $online}),
+        supervisor: ($supervisor | versions),
+        os: ($os | versions),
+        unhealthy: ($resolution.unhealthy | join(", ")),
+        issues: ($resolution.issues
+            | map(.type + (if .reference then " (\(.reference))" else "" end))
+            | join(", ")),
+        apps: [$supervisor.addons[] | versions + {
+            slug, name, state,
+            down: (if .slug | IN($unexpected[]) then 1 else 0 end)
+        }]
+    }'

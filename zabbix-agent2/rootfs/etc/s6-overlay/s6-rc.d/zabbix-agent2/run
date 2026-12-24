@@ -22,6 +22,7 @@ agent_hostname=$(bashio::config 'hostname')
     echo "Server=${server}"
     echo "Hostname=${agent_hostname}"
     echo "RefreshActiveChecks=30"
+    echo "UserParameter=homeassistant.info,cat /run/homeassistant-info.json"
 
     if bashio::config.has_value 'serveractive'; then
         echo "ServerActive=$(bashio::config 'serveractive')"
@@ -41,7 +42,8 @@ if bashio::config.has_value 'tlspsk_identity' \
     psk_identity=$(bashio::config 'tlspsk_identity')
     psk_secret=$(bashio::config 'tlspsk_secret')
 
-    if [[ ! "${psk_secret}" =~ ^([0-9a-fA-F]{2}){16,256}$ ]]; then
+    if [[ ! "${psk_secret}" =~ ^([0-9a-fA-F]{2})+$ ]] \
+        || [[ "${#psk_secret}" -lt 32 || "${#psk_secret}" -gt 512 ]]; then
         bashio::exit.nok \
             "tlspsk_secret must be 32 to 512 hexadecimal characters (e.g. 'openssl rand -hex 32')"
     fi
@@ -66,5 +68,6 @@ bashio::log.info "Zabbix server: ${server}"
 bashio::log.info "Hostname:      ${agent_hostname}"
 bashio::log.info "Starting Zabbix agent 2..."
 
-exec s6-setuidgid zabbix \
+# The agent does not use the Supervisor API, so do not expose the token to it
+exec env -u SUPERVISOR_TOKEN -u HASSIO_TOKEN s6-setuidgid zabbix \
     /usr/sbin/zabbix_agent2 --foreground --config "${config_file}"
