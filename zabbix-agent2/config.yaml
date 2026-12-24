@@ -1,6 +1,6 @@
 # https://developers.home-assistant.io/docs/apps/configuration
 name: Zabbix Agent 2
-version: "3.0.0"
+version: "3.1.0"
 slug: zabbix_agent2
 description: Monitor your Home Assistant host with Zabbix 8.0 LTS
 url: https://github.com/QLVR-IT/homeassistant-apps/tree/main/zabbix-agent2
@@ -11,6 +11,8 @@ init: false
 startup: system
 # Needed to report the network interfaces of the host; the agent listens on 10050
 host_network: true
+# Read-only: the default role only allows the info endpoints of the Supervisor
+hassio_api: true
 breaking_versions:
   - "3.0.0"
 options:

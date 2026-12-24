@@ -1,0 +1,19 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Collect the state of Home Assistant every minute.
+# The Supervisor API is only accessible to root. This service passes the result
+# to the unprivileged agent in a file, so the agent needs no API access.
+# ==============================================================================
+declare info_file=/run/homeassistant-info.json
+
+while true; do
+    if timeout 50 homeassistant-info > "${info_file}.new"; then
+        mv "${info_file}.new" "${info_file}"
+    else
+        bashio::log.warning "Could not collect the state of Home Assistant"
+        # Report no data rather than outdated data
+        rm -f "${info_file}"
+    fi
+    sleep 60
+done

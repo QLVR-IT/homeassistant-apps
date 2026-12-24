@@ -22,6 +22,7 @@ agent_hostname=$(bashio::config 'hostname')
     echo "Server=${server}"
     echo "Hostname=${agent_hostname}"
     echo "RefreshActiveChecks=30"
+    echo "UserParameter=homeassistant.info,cat /run/homeassistant-info.json"
 
     if bashio::config.has_value 'serveractive'; then
         echo "ServerActive=$(bashio::config 'serveractive')"
@@ -66,5 +67,6 @@ bashio::log.info "Zabbix server: ${server}"
 bashio::log.info "Hostname:      ${agent_hostname}"
 bashio::log.info "Starting Zabbix agent 2..."
 
-exec s6-setuidgid zabbix \
+# The agent does not use the Supervisor API, so do not expose the token to it
+exec env -u SUPERVISOR_TOKEN -u HASSIO_TOKEN s6-setuidgid zabbix \
     /usr/sbin/zabbix_agent2 --foreground --config "${config_file}"

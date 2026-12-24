@@ -1,0 +1,434 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+    - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+      name: Templates/Applications
+  templates:
+    - uuid: 82cbd2dbc85d40a2adec7c29a27b270a
+      template: Home Assistant by Zabbix agent active
+      name: Home Assistant by Zabbix agent active
+      description: |-
+        Monitors Home Assistant through the Zabbix Agent 2 app 3.1.0 or later.
+
+        https://github.com/QLVR-IT/homeassistant-apps
+      vendor:
+        name: QLVR-IT
+        version: 8.0-1
+      groups:
+        - name: Templates/Applications
+      items:
+        - uuid: 8b4e97f7f82c419b968935e379f17cfb
+          name: Get Home Assistant info
+          type: ZABBIX_ACTIVE
+          key: homeassistant.info
+          history: '0'
+          value_type: TEXT
+          description: State of Home Assistant, collected every minute by the Zabbix Agent 2 app.
+          tags:
+            - tag: component
+              value: raw
+        - uuid: 51414932dcc6477b978198ec63187f3f
+          name: 'Home Assistant: Online'
+          type: DEPENDENT
+          key: homeassistant.core.online
+          description: Whether the web interface of Home Assistant responds.
+          valuemap:
+            name: Yes/No
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.core.online
+          master_item:
+            key: homeassistant.info
+          tags:
+            - tag: component
+              value: core
+          triggers:
+            - uuid: e4153c50d2cd4cac913251e5b1411358
+              expression: max(/Home Assistant by Zabbix agent active/homeassistant.core.online,3m)=0
+              name: 'Home Assistant: Not responding'
+              priority: HIGH
+              tags:
+                - tag: scope
+                  value: availability
+            - uuid: 2e6b5edbc9a944d4af69604b196cffee
+              expression: nodata(/Home Assistant by Zabbix agent active/homeassistant.core.online,10m)=1
+              name: 'Home Assistant: No data received'
+              priority: WARNING
+              description: No data for 10 minutes. Check the log of the Zabbix Agent 2 app.
+              manual_close: 'YES'
+              tags:
+                - tag: scope
+                  value: availability
+        - uuid: a2bc9d00dfc0430a98864f9990e11210
+          name: 'Home Assistant: Version'
+          type: DEPENDENT
+          key: homeassistant.core.version
+          value_type: CHAR
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.core.version
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
+          master_item:
+            key: homeassistant.info
+          tags:
+            - tag: component
+              value: core
+        - uuid: 701b309a83a744fe85c39105309e20cf
+          name: 'Home Assistant: Latest version'
+          type: DEPENDENT
+          key: homeassistant.core.version_latest
+          value_type: CHAR
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.core.version_latest
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
+          master_item:
+            key: homeassistant.info
+          tags:
+            - tag: component
+              value: core
+        - uuid: 7ceffe58ad634440a52d4918a2dbf4ad
+          name: 'Home Assistant: Update available'
+          type: DEPENDENT
+          key: homeassistant.core.update
+          valuemap:
+            name: Yes/No
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.core.update
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
+          master_item:
+            key: homeassistant.info
+          tags:
+            - tag: component
+              value: core
+          triggers:
+            - uuid: 7363781a5c6d453bb864f2c2d245a57f
+              expression: last(/Home Assistant by Zabbix agent active/homeassistant.core.update)=1
+              name: 'Home Assistant: Update available for Home Assistant'
+              priority: INFO
+              manual_close: 'YES'
+              tags:
+                - tag: scope
+                  value: notice
+        - uuid: 9c15d3bd83d24c609c1669d1d292d26b
+          name: 'Supervisor: Version'
+          type: DEPENDENT
+          key: homeassistant.supervisor.version
+          value_type: CHAR
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.supervisor.version
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
+          master_item:
+            key: homeassistant.info
+          tags:
+            - tag: component
+              value: supervisor
+        - uuid: aa2066a433994bcc8890cfcec259f07d
+          name: 'Supervisor: Latest version'
+          type: DEPENDENT
+          key: homeassistant.supervisor.version_latest
+          value_type: CHAR
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.supervisor.version_latest
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
+          master_item:
+            key: homeassistant.info
+          tags:
+            - tag: component
+              value: supervisor
+        - uuid: f8bbef6eb5dd4f4a905c4b96d4944e00
+          name: 'Supervisor: Update available'
+          type: DEPENDENT
+          key: homeassistant.supervisor.update
+          valuemap:
+            name: Yes/No
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.supervisor.update
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
+          master_item:
+            key: homeassistant.info
+          tags:
+            - tag: component
+              value: supervisor
+          triggers:
+            - uuid: 3bab03bdbb0647f18d5cc8f9846ee8d7
+              expression: last(/Home Assistant by Zabbix agent active/homeassistant.supervisor.update)=1
+              name: 'Home Assistant: Update available for Supervisor'
+              priority: INFO
+              manual_close: 'YES'
+              tags:
+                - tag: scope
+                  value: notice
+        - uuid: b33ee25721e048a09b82364b67485ff9
+          name: 'Operating system: Version'
+          type: DEPENDENT
+          key: homeassistant.os.version
+          value_type: CHAR
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.os.version
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
+          master_item:
+            key: homeassistant.info
+          tags:
+            - tag: component
+              value: os
+        - uuid: f40029b8ec0b40b58684a97cec10e6c8
+          name: 'Operating system: Latest version'
+          type: DEPENDENT
+          key: homeassistant.os.version_latest
+          value_type: CHAR
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.os.version_latest
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
+          master_item:
+            key: homeassistant.info
+          tags:
+            - tag: component
+              value: os
+        - uuid: 337eda964fb842608db29fe3f56e4e96
+          name: 'Operating system: Update available'
+          type: DEPENDENT
+          key: homeassistant.os.update
+          valuemap:
+            name: Yes/No
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.os.update
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
+          master_item:
+            key: homeassistant.info
+          tags:
+            - tag: component
+              value: os
+          triggers:
+            - uuid: 2d8c770d51a543e2a307ea93d37d68bb
+              expression: last(/Home Assistant by Zabbix agent active/homeassistant.os.update)=1
+              name: 'Home Assistant: Update available for Operating system'
+              priority: INFO
+              manual_close: 'YES'
+              tags:
+                - tag: scope
+                  value: notice
+        - uuid: cde1d63b7bb047ebab435c930e3a3a0d
+          name: Unhealthy reasons
+          type: DEPENDENT
+          key: homeassistant.unhealthy
+          value_type: CHAR
+          description: Reasons why the Supervisor considers the system unhealthy. Empty if healthy.
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.unhealthy
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
+          master_item:
+            key: homeassistant.info
+          tags:
+            - tag: component
+              value: supervisor
+          triggers:
+            - uuid: d8f2c512c49f4fcd9415bc626445a277
+              expression: length(last(/Home Assistant by Zabbix agent active/homeassistant.unhealthy))>0
+              name: 'Home Assistant: System is unhealthy'
+              opdata: '{ITEM.LASTVALUE1}'
+              priority: AVERAGE
+              tags:
+                - tag: scope
+                  value: availability
+        - uuid: 0ac9aec9492745c494e30418cd186af5
+          name: Issues
+          type: DEPENDENT
+          key: homeassistant.issues
+          value_type: CHAR
+          description: Issues found by the Supervisor. Empty if there are none.
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.issues
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 1h
+          master_item:
+            key: homeassistant.info
+          tags:
+            - tag: component
+              value: supervisor
+          triggers:
+            - uuid: 7ba43d06ddf34b63a2726e0329bbb1b2
+              expression: length(last(/Home Assistant by Zabbix agent active/homeassistant.issues))>0
+              name: 'Home Assistant: Supervisor reports issues'
+              opdata: '{ITEM.LASTVALUE1}'
+              priority: WARNING
+              manual_close: 'YES'
+              tags:
+                - tag: scope
+                  value: notice
+      discovery_rules:
+        - uuid: e9ea5213fc7b44e38ece3fcef36c52e2
+          name: App discovery
+          type: DEPENDENT
+          key: homeassistant.app.discovery
+          filter:
+            conditions:
+              - macro: '{#NAME}'
+                value: '{$HA.APP.NOT_MATCHES}'
+                operator: NOT_MATCHES_REGEX
+          description: Discovers all installed apps.
+          item_prototypes:
+            - uuid: 3d82b75462d04ad6b32e3aa0539c8116
+              name: 'App {#NAME}: State'
+              type: DEPENDENT
+              key: homeassistant.app.state["{#SLUG}"]
+              value_type: CHAR
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.apps[?(@.slug == "{#SLUG}")].state.first()
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
+              master_item:
+                key: homeassistant.info
+              tags:
+                - tag: component
+                  value: app
+                - tag: app
+                  value: '{#NAME}'
+            - uuid: 44276212b2a34839ae3d80ddda8c5289
+              name: 'App {#NAME}: Version'
+              type: DEPENDENT
+              key: homeassistant.app.version["{#SLUG}"]
+              value_type: CHAR
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.apps[?(@.slug == "{#SLUG}")].version.first()
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
+              master_item:
+                key: homeassistant.info
+              tags:
+                - tag: component
+                  value: app
+                - tag: app
+                  value: '{#NAME}'
+            - uuid: 9ab1a0d0cce94dc1b4189a84804c88bf
+              name: 'App {#NAME}: Update available'
+              type: DEPENDENT
+              key: homeassistant.app.update["{#SLUG}"]
+              valuemap:
+                name: Yes/No
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.apps[?(@.slug == "{#SLUG}")].update.first()
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 1h
+              master_item:
+                key: homeassistant.info
+              tags:
+                - tag: component
+                  value: app
+                - tag: app
+                  value: '{#NAME}'
+              trigger_prototypes:
+                - uuid: 8bebab4e1dd648358e24da4eae104c8e
+                  expression: last(/Home Assistant by Zabbix agent active/homeassistant.app.update["{#SLUG}"])=1
+                  name: 'Home Assistant: Update available for app {#NAME}'
+                  priority: INFO
+                  manual_close: 'YES'
+                  tags:
+                    - tag: scope
+                      value: notice
+            - uuid: 0f5f2d5216e84dbea8f58dc95d96fd6a
+              name: 'App {#NAME}: Stopped unexpectedly'
+              type: DEPENDENT
+              key: homeassistant.app.down["{#SLUG}"]
+              description: The app failed, or is stopped while it should start at boot.
+              valuemap:
+                name: Yes/No
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - $.apps[?(@.slug == "{#SLUG}")].down.first()
+              master_item:
+                key: homeassistant.info
+              tags:
+                - tag: component
+                  value: app
+                - tag: app
+                  value: '{#NAME}'
+              trigger_prototypes:
+                - uuid: c56142b014e5452283003c282bb13c28
+                  expression: min(/Home Assistant by Zabbix agent active/homeassistant.app.down["{#SLUG}"],5m)=1
+                  name: 'Home Assistant: App {#NAME} is not running'
+                  priority: AVERAGE
+                  manual_close: 'YES'
+                  tags:
+                    - tag: scope
+                      value: availability
+          master_item:
+            key: homeassistant.info
+          lld_macro_paths:
+            - lld_macro: '{#NAME}'
+              path: $.name
+            - lld_macro: '{#SLUG}'
+              path: $.slug
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - $.apps
+      tags:
+        - tag: class
+          value: application
+        - tag: target
+          value: home-assistant
+      macros:
+        - macro: '{$HA.APP.NOT_MATCHES}'
+          value: ^$
+          description: Regular expression of app names to exclude.
+      valuemaps:
+        - uuid: aec621194d9b4054bf4b64febaa7749b
+          name: Yes/No
+          mappings:
+            - value: '0'
+              newvalue: 'No'
+            - value: '1'
+              newvalue: 'Yes'

@@ -8,7 +8,7 @@ Een verzameling apps (voorheen add-ons) voor Home Assistant.
 
 ### [Zabbix Agent 2](./zabbix-agent2)
 
-Monitor je Home Assistant-host met Zabbix 8.0 LTS.
+Monitor Home Assistant en de machine waarop het draait met Zabbix 8.0 LTS.
 
 ## Een nieuwe versie uitbrengen
 

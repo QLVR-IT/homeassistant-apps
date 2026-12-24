@@ -1,3 +1,10 @@
+# [3.1.0] - 2026-12-24
+
+## New
+
+- Monitor Home Assistant itself: availability, updates, stopped apps and problems
+- Add a template for Zabbix 8.0, see the documentation
+
 # [3.0.0] - 2026-12-24
 
 ## Breaking changes
