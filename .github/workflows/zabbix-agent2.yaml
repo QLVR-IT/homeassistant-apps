@@ -6,12 +6,19 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Used by release.yaml
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to check
+        type: string
+        required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: zabbix-agent2-${{ github.ref }}-${{ inputs.ref }}
 
 env:
   APP: zabbix-agent2
@@ -23,6 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref }}
           persist-credentials: false
 
       - name: Lint app configuration
@@ -48,6 +56,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref }}
           persist-credentials: false
 
       # Home Assistant builds the app itself; this only checks that it works
