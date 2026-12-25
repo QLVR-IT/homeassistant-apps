@@ -1,6 +1,6 @@
 # https://developers.home-assistant.io/docs/apps/configuration
 name: Zabbix Agent 2
-version: "3.1.0"
+version: "3.1.1"
 slug: zabbix_agent2
 description: Monitor your Home Assistant host with Zabbix 8.0 LTS
 url: https://github.com/QLVR-IT/homeassistant-apps/tree/main/zabbix-agent2

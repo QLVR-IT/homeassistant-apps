@@ -1,3 +1,9 @@
+# [3.1.1] - 2026-12-25
+
+## Update
+
+- Update Zabbix Agent 2 to version 8.0.99
+
 # [3.1.0] - 2026-12-24
 
 ## New
