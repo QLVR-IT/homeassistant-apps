@@ -65,3 +65,13 @@ jobs:
 
       - name: Test image
         run: .github/scripts/smoke-test.sh app
+
+  # The one check that main requires; release.yaml reports it for updates
+  checks:
+    name: Checks
+    needs: [lint, build]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all jobs to succeed
+        run: ${{ needs.lint.result == 'success' && needs.build.result == 'success' }}
