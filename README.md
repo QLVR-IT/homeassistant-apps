@@ -1,17 +1,11 @@
-# QLVR-IT Home Assistant-apps
+# QLVR-IT Home Assistant Apps
 
-Een verzameling apps (voorheen add-ons) voor Home Assistant.
+Apps (formerly add-ons) for Home Assistant, maintained by QLVR-IT.
 
-[![Voeg deze repository toe aan Home Assistant.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FQLVR-IT%2Fhomeassistant-apps)
+[![Add this repository to Home Assistant.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FQLVR-IT%2Fhomeassistant-apps)
 
 ## Apps
 
 ### [Zabbix Agent 2](./zabbix-agent2)
 
-Monitor Home Assistant en de machine waarop het draait met Zabbix 8.0 LTS.
-
-## Een nieuwe versie uitbrengen
-
-1. Verhoog `version` in `config.yaml` van de app.
-2. Beschrijf de wijzigingen in `CHANGELOG.md`.
-3. Merge naar `main`. Home Assistant toont de update en bouwt de app zelf vanuit deze repository.
+Monitor Home Assistant and the machine it runs on with Zabbix 8.0 LTS.

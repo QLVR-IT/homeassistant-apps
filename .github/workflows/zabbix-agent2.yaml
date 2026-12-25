@@ -31,7 +31,7 @@ jobs:
           path: ./${{ env.APP }}
 
       - name: Lint shell scripts
-        run: shellcheck "${APP}"/rootfs/usr/bin/* "${APP}"/rootfs/etc/s6-overlay/s6-rc.d/*/{run,finish}
+        run: shellcheck "${APP}"/rootfs/usr/bin/* "${APP}"/rootfs/etc/s6-overlay/s6-rc.d/*/{run,finish} .github/scripts/*.sh
 
   build:
     name: Build ${{ matrix.arch }}
@@ -50,6 +50,9 @@ jobs:
         with:
           persist-credentials: false
 
-      # Home Assistant builds the app itself; this only checks that it builds
+      # Home Assistant builds the app itself; this only checks that it works
       - name: Build image
-        run: docker build "${APP}"
+        run: docker build --tag app "${APP}"
+
+      - name: Test image
+        run: .github/scripts/smoke-test.sh app

@@ -4,10 +4,19 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    assignees: [Stefan-de-Wit]
+    groups:
+      github-actions:
+        patterns: ["*"]
+  # release.yaml turns these pull requests into a new version of the app
   - package-ecosystem: docker
     directory: /zabbix-agent2
     schedule:
       interval: weekly
+    assignees: [Stefan-de-Wit]
+    groups:
+      zabbix-agent2:
+        patterns: ["*"]
     ignore:
       # Stay on the 8.0 LTS release
       - dependency-name: zabbix/zabbix-agent2

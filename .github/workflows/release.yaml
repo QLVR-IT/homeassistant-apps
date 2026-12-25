@@ -1,0 +1,60 @@
+name: Prepare release
+
+# Dependabot only updates the Dockerfile. Add the app version and changelog, so
+# that merging the pull request is all it takes to release the update.
+on:
+  pull_request:
+    branches: [main]
+    paths: [zabbix-agent2/Dockerfile]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release:
+    name: Prepare release
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+    env:
+      APP: zabbix-agent2
+      BRANCH: ${{ github.head_ref }}
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+
+      - name: Update version and changelog
+        id: release
+        run: |
+          version=$(.github/scripts/prepare-release.sh "${APP}" "$(git merge-base origin/main HEAD)")
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+
+      # "[dependabot skip]" lets Dependabot keep updating its own pull request
+      - name: Commit
+        if: steps.release.outputs.version
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --all --message "Release ${VERSION} [dependabot skip]"
+          git push origin "HEAD:${BRANCH}"
+          gh api --silent --method PATCH "repos/${GITHUB_REPOSITORY}/pulls/${PR}" \
+            --field title="Zabbix Agent 2 app ${VERSION}"
+
+      # GitHub does not start workflows for commits made by a workflow
+      - name: Check the release
+        if: steps.release.outputs.version
+        run: gh workflow run zabbix-agent2.yaml --ref "${BRANCH}"
