@@ -4,7 +4,7 @@ name: Prepare release
 # that merging the pull request is all it takes to release the update.
 on:
   pull_request:
-    branches: [main]
+    branches: [automatic-updates]
     paths: [zabbix-agent2/Dockerfile]
 
 permissions: {}
@@ -17,7 +17,7 @@ jobs:
   release:
     name: Prepare release
     if: >-
-      github.event.pull_request.user.login == 'dependabot[bot]'
+      github.event.pull_request.user.login == 'Stefan-de-Wit'
       && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:

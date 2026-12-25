@@ -2,9 +2,9 @@ name: Zabbix Agent 2
 
 on:
   pull_request:
-    branches: [main]
+    branches: [automatic-updates]
   push:
-    branches: [main]
+    branches: [automatic-updates]
   workflow_dispatch:
   # Used by release.yaml
   workflow_call:
