@@ -1,0 +1,94 @@
+name: Prepare release
+
+# Dependabot only updates the Dockerfile. Add the app version and changelog, so
+# that merging the pull request is all it takes to release the update.
+on:
+  pull_request:
+    branches: [main]
+    paths: [zabbix-agent2/Dockerfile]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release:
+    name: Prepare release
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      statuses: write
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    env:
+      APP: zabbix-agent2
+      BRANCH: ${{ github.head_ref }}
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+
+      - name: Update version and changelog
+        id: release
+        run: |
+          version=$(.github/scripts/prepare-release.sh "${APP}" "$(git merge-base origin/main HEAD)")
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+
+      # "[dependabot skip]" lets Dependabot keep updating its own pull request.
+      # "[skip actions]" prevents workflow runs that wait for manual approval.
+      - name: Commit
+        id: commit
+        if: steps.release.outputs.version
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --all --message "Release ${VERSION} [dependabot skip] [skip actions]"
+          git push origin "HEAD:${BRANCH}"
+          gh api --silent --method PATCH "repos/${GITHUB_REPOSITORY}/pulls/${PR}" \
+            --field title="Zabbix Agent 2 app ${VERSION}"
+          sha=$(git rev-parse HEAD)
+          echo "sha=${sha}" >> "${GITHUB_OUTPUT}"
+          gh api --silent "repos/${GITHUB_REPOSITORY}/statuses/${sha}" \
+            --field state=pending --field context="Release checks" \
+            --field target_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+
+  # The commit does not start the checks by itself, so run them here
+  check:
+    name: Check
+    needs: release
+    if: needs.release.outputs.sha
+    permissions:
+      contents: read
+    uses: ./.github/workflows/zabbix-agent2.yaml
+    with:
+      ref: ${{ needs.release.outputs.sha }}
+
+  # Show the result on the new commit in the pull request
+  report:
+    name: Report
+    needs: [release, check]
+    if: always() && needs.release.outputs.sha
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      - name: Set commit status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.release.outputs.sha }}
+          STATE: ${{ needs.check.result == 'success' && 'success' || 'failure' }}
+        run: |
+          gh api --silent "repos/${GITHUB_REPOSITORY}/statuses/${SHA}" \
+            --field state="${STATE}" --field context="Release checks" \
+            --field target_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
