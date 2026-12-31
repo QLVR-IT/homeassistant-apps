@@ -4,4 +4,4 @@
 
 ## ✨ New features
 
-- First version, with Poznote 7.9.0 @Stefan-de-Wit ([#PR](https://github.com/QLVR-IT/homeassistant-apps/pull/PR))
+- First version, with Poznote 7.9.0 @Stefan-de-Wit ([#33](https://github.com/QLVR-IT/homeassistant-apps/pull/33))
