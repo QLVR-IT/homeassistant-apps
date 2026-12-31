@@ -1,3 +1,11 @@
+# 3.2.1 (2026-12-31)
+
+## What’s changed
+
+## ⬆️ Dependency updates
+
+- ⬆️ Update Zabbix Agent 2 to version 8.0.0 @[dependabot[bot]](https://github.com/apps/dependabot) ([#25](https://github.com/QLVR-IT/homeassistant-apps/pull/25))
+
 # 3.2.0 (2026-12-31)
 
 ## What’s changed
