@@ -4,7 +4,9 @@
 set -euo pipefail
 
 image=$1
+scripts=$(cd "$(dirname "$0")" && pwd)
 profile=${2:-}
+tools="${scripts}/../tools"
 options=()
 [[ -z "${profile}" ]] || options=(--security-opt "apparmor=${profile}")
 psk=$(openssl rand -hex 32)
@@ -16,7 +18,6 @@ app_options=$(jq --null-input --arg psk "${psk}" '{
     debug_level: 3,
     allow_remote_commands: false
 }')
-scripts=$(cd "$(dirname "$0")" && pwd)
 
 # shellcheck disable=SC2329 # used by the trap below
 cleanup() {
@@ -30,17 +31,21 @@ trap cleanup EXIT
 
 get() {
     docker run --rm --network smoke --env PSK="${psk}" --entrypoint sh \
-        zabbix/zabbix-server-pgsql:alpine-8.0-latest -c "
+        "${zabbix_image}" -c "
         printf %s \"\${PSK}\" > /tmp/psk
         zabbix_get -s smoke-app -k '$1' --tls-connect psk \
             --tls-psk-identity smoke --tls-psk-file /tmp/psk"
 }
 
+# The versions of these images are in .github/tools/Dockerfile
+python_image=$(docker build --quiet --target python "${tools}")
+zabbix_image=$(docker build --quiet --target zabbix "${tools}")
+
 docker network create smoke > /dev/null
 docker run --detach --name smoke-supervisor --network smoke \
     --network-alias supervisor --env OPTIONS="${app_options}" \
     --volume "${scripts}/fake-supervisor.py:/fake-supervisor.py:ro" \
-    python:3-alpine python -u /fake-supervisor.py > /dev/null
+    "${python_image}" python -u /fake-supervisor.py > /dev/null
 until grep -q ready <<< "$(docker logs smoke-supervisor 2>&1)"; do sleep 1; done
 docker run --detach --name smoke-app --network smoke \
     --env SUPERVISOR_TOKEN=token "${options[@]}" "${image}" > /dev/null
