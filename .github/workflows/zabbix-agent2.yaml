@@ -38,8 +38,25 @@ jobs:
         with:
           path: ./${{ env.APP }}
 
+      - name: Lint Dockerfile
+        uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
+        with:
+          dockerfile: ./${{ env.APP }}/Dockerfile
+
+      - name: Lint YAML
+        uses: frenck/action-yamllint@34b4bbcaeabedcfefad6adea8c5bbc42af0e2d47 # v1.5.0
+
+      - name: Lint workflows
+        uses: zizmorcore/zizmor-action@1e39f8d373aa54ec2f761ee0c382a90848d21b38 # v0.10.0
+        with:
+          advanced-security: false
+          min-severity: medium
+          version: 1.34.0
+
       - name: Lint shell scripts
-        run: shellcheck "${APP}"/rootfs/usr/bin/* "${APP}"/rootfs/etc/s6-overlay/s6-rc.d/*/{run,finish} .github/scripts/*.sh
+        run: |
+          git ls-files '*.sh' '*/rootfs/*' | xargs grep -lE '^#!.*bash' \
+            | xargs docker run --rm -v "$PWD:/mnt:ro" koalaman/shellcheck:v0.12.0
 
   build:
     name: Build ${{ matrix.arch }}

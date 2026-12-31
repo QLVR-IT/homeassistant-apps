@@ -4,6 +4,9 @@ FROM zabbix/zabbix-agent2:alpine-8.0.1 AS zabbix
 
 FROM ghcr.io/hassio-addons/base:22.0.0
 
+# Not pinned: Alpine removes old package versions, which would break the build on
+# the devices of users. The exact version of the base image limits the changes.
+# hadolint ignore=DL3018
 RUN \
     apk add --no-cache \
         ca-certificates \

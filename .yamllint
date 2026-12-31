@@ -1,0 +1,11 @@
+extends: default
+
+rules:
+  comments:
+    # Dependabot writes one space before the version of an action
+    min-spaces-from-content: 1
+  document-start: disable
+  line-length: disable
+  truthy:
+    # "on" in workflows
+    check-keys: false
