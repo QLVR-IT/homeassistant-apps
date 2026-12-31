@@ -15,5 +15,42 @@ configuration:
   keyfile:
     name: Privésleutel
     description: Bestandsnaam van de privésleutel in de map ssl. Alleen gebruikt met HTTPS.
+  mcp:
+    name: MCP-server inschakelen
+    description: >-
+      Laat AI-assistenten notities lezen en schrijven. Hiervoor is ook een token of een
+      openbaar adres nodig.
+  mcp_token:
+    name: MCP-token
+    description: >-
+      Minimaal 32 tekens, bijvoorbeeld van "openssl rand -hex 32". Iedereen met dit token
+      kan bij de notities van alle gebruikers.
+  mcp_public_url:
+    name: Openbaar adres van de MCP-server
+    description: >-
+      Voor chatapps zoals Claude en ChatGPT, bijvoorbeeld https://mcp.example.com. Iedereen
+      logt in via Poznote en het token wordt niet gebruikt.
+  mcp_scope:
+    name: Toegang voor AI-assistenten
+    description: >-
+      "read" kan alleen lezen, "write" kan ook wijzigingen doen die je ongedaan kunt maken,
+      en "admin" kan alles.
+  oidc:
+    name: Inloggen met OIDC inschakelen
+    description: >-
+      Laat gebruikers inloggen met een identity provider. Vul het adres van de provider in
+      bij de instellingen van Poznote.
+  oidc_client_id:
+    name: OIDC-client-ID
+    description: Van de applicatie bij je identity provider.
+  oidc_client_secret:
+    name: OIDC-clientgeheim
+    description: Van de applicatie bij je identity provider.
+  oidc_only:
+    name: Alleen inloggen met OIDC
+    description: >-
+      Schakelt inloggen met een wachtwoord uit. Controleer eerst of een beheerder met OIDC
+      kan inloggen.
 network:
   8040/tcp: Webinterface en API van Poznote
+  8045/tcp: MCP-server voor AI-assistenten, als die is ingeschakeld

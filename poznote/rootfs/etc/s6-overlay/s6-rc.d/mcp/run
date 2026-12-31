@@ -1,0 +1,15 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Start the MCP server for AI assistants, when it is turned on
+# ==============================================================================
+if bashio::config.false 'mcp'; then
+    # Tell S6 to leave this service off
+    exec s6-svc -Od .
+fi
+
+bashio::log.info "Starting the MCP server..."
+# Only nginx can reach this port; it adds HTTPS and listens on port 8045
+exec s6-envdir /run/poznote/env env -u SUPERVISOR_TOKEN -u HASSIO_TOKEN HOME=/tmp \
+    s6-setuidgid www-data /usr/local/bin/python3.12 -B -m poznote_mcp.server \
+    serve --host=127.0.0.1 --port=8046

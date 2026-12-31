@@ -15,5 +15,41 @@ configuration:
   keyfile:
     name: Private key
     description: File name of the private key in the ssl folder. Only used with HTTPS.
+  mcp:
+    name: Turn on the MCP server
+    description: >-
+      Lets AI assistants read and write notes. Also needs a token or a public address.
+  mcp_token:
+    name: MCP token
+    description: >-
+      At least 32 characters, for example from "openssl rand -hex 32". Everyone with this
+      token can reach the notes of all users.
+  mcp_public_url:
+    name: Public address of the MCP server
+    description: >-
+      For chat apps such as Claude and ChatGPT, for example https://mcp.example.com.
+      Everyone signs in through Poznote and the token is not used.
+  mcp_scope:
+    name: Access for AI assistants
+    description: >-
+      "read" can only read, "write" can also make changes that can be undone, and "admin"
+      can do everything.
+  oidc:
+    name: Turn on signing in with OIDC
+    description: >-
+      Lets users sign in with an identity provider. Enter the address of the provider in
+      the settings of Poznote.
+  oidc_client_id:
+    name: OIDC client ID
+    description: From the application at your identity provider.
+  oidc_client_secret:
+    name: OIDC client secret
+    description: From the application at your identity provider.
+  oidc_only:
+    name: Only sign in with OIDC
+    description: >-
+      Turns off signing in with a password. First check that an administrator can sign in
+      with OIDC.
 network:
   8040/tcp: Web interface and API of Poznote
+  8045/tcp: MCP server for AI assistants, when it is on

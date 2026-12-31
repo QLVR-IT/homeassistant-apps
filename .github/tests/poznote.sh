@@ -9,9 +9,11 @@ profile=${2:-}
 options=()
 [[ -z "${profile}" ]] || options=(--security-opt "apparmor=${profile}")
 password=$(openssl rand -hex 16)
+mcp_token=$(openssl rand -hex 32)
+oidc_secret=$(openssl rand -hex 16)
 certificates=$(mktemp -d)
 # Test cases, which run at the same time
-cases=(http https invalid)
+cases=(http https public invalid unprotected)
 
 # shellcheck disable=SC2329 # used by the trap below
 cleanup() {
@@ -22,6 +24,7 @@ cleanup() {
             docker logs "poznote-${name}" 2>&1 || true
         fi
         docker rm --force --volumes "poznote-${name}" "poznote-supervisor-${name}" \
+            "poznote-oidc-${name}" \
             > /dev/null 2>&1 || true
         docker network rm "poznote-${name}" > /dev/null 2>&1 || true
     done
@@ -58,6 +61,27 @@ request() {
         "$@" "${scheme}://localhost:8040${path}"
 }
 
+# Call the MCP server: mcp <case> <method> <parameters as JSON> [curl options]
+mcp() {
+    local name=$1 body scheme=http
+    [[ "${name}" != https ]] || scheme=https
+    body=$(jq --null-input --arg method "$2" --argjson params "$3" \
+        '{jsonrpc: "2.0", id: 1, method: $method, params: $params}')
+    shift 3
+    docker exec "poznote-${name}" curl --silent --show-error --insecure --max-time 20 \
+        --header "Content-Type: application/json" \
+        --header "Accept: application/json, text/event-stream" \
+        "$@" --data "${body}" "${scheme}://localhost:8045/mcp" | sed 's/^data: //; /^event: /d'
+}
+
+# Change a setting that administrators change in Poznote: configure <case> <key> <value>
+configure() {
+    docker exec --user www-data "poznote-$1" php -r '
+        require "/var/www/html/config.php";
+        require_once "/var/www/html/users/db_master.php";
+        exit(setGlobalSetting($argv[1], $argv[2]) ? 0 : 1);' "$2" "$3"
+}
+
 wait_for() {
     for _ in {1..60}; do
         ! request "$1" /api/health --fail > /dev/null 2>&1 || return 0
@@ -72,8 +96,9 @@ login() {
         --output /dev/null --write-out '%{http_code}'
 }
 
-# The version of this image is in .github/tools/Dockerfile
+# The versions of these images are in .github/tools/Dockerfile
 python_image=$(docker build --quiet --target python "${scripts}/../tools")
+oidc_image=$(docker build --quiet --target oidc "${scripts}/../tools")
 
 openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=example.com \
     -keyout "${certificates}/privkey.pem" -out "${certificates}/fullchain.pem" 2> /dev/null
@@ -82,15 +107,26 @@ app_options=$(jq --null-input --arg password "${password}" '{
     admin_password: $password,
     ssl: false,
     certfile: "fullchain.pem",
-    keyfile: "privkey.pem"
+    keyfile: "privkey.pem",
+    mcp: false,
+    mcp_scope: "write",
+    oidc: false,
+    oidc_only: false
 }')
 start http "${app_options}" &
-start https "$(jq '.ssl = true' <<< "${app_options}")" &
+start https "$(jq --arg token "${mcp_token}" --arg secret "${oidc_secret}" '. + {
+    ssl: true, mcp: true, mcp_token: $token,
+    oidc: true, oidc_client_id: "poznote", oidc_client_secret: $secret
+}' <<< "${app_options}")" &
+start public "$(jq '. + {
+    mcp: true, mcp_public_url: "https://mcp.example.com/", mcp_scope: "read",
+    oidc: true, oidc_client_id: "poznote", oidc_only: true
+}' <<< "${app_options}")" &
 start invalid "$(jq '.admin_password = "short"' <<< "${app_options}")" &
+start unprotected "$(jq '.mcp = true' <<< "${app_options}")" &
 wait
 
-wait_for http
-wait_for https
+for name in http https public; do wait_for "${name}"; done
 for name in http https; do
     [[ "$(login "${name}" admin)" == 401 ]] || fail "The default password works (${name})"
     [[ "$(login "${name}" "${password}")" == 200 ]] || fail "The password does not work (${name})"
@@ -108,12 +144,13 @@ id=$(jq -er '.note.id // .id' <<< "${created}") || fail "Could not create a note
 # can read their environment. nginx and PHP-FPM overwrite most of theirs, so look
 # for PATH in all of them together to know that reading works.
 # shellcheck disable=SC2016 # expanded in the container
-docker run --rm --pid container:poznote-http --user www-data \
+docker run --rm --pid container:poznote-https --user www-data \
     --security-opt apparmor=unconfined --entrypoint bash "${image}" -euc '
-    pids=$(pgrep -x nginx; pgrep -x php-fpm85; pgrep -x php85)
+    pids=$(pgrep -x nginx; pgrep -x php-fpm85; pgrep -x php85; pgrep -x python3.12)
     [[ $(wc -w <<< "${pids}") -ge 6 ]]
     environment=$(for pid in ${pids}; do tr "\0" "\n" < "/proc/${pid}/environ"; done)
-    [[ "${environment}" == *PATH=* && "${environment}" != *TOKEN* ]]
+    [[ "${environment}" == *PATH=* && "${environment}" != *SUPERVISOR_TOKEN* \
+        && "${environment}" != *HASSIO_TOKEN* ]]
 ' || fail "A process is missing, runs as another user or has the token for the Supervisor"
 echo "All processes run as an unprivileged user, without the token"
 
@@ -136,12 +173,69 @@ done
 [[ "$(jq -r .job.status <<< "${job}")" == "done" ]] || fail "The export failed: ${job}"
 echo "An export in the background works"
 
-[[ "$(docker logs poznote-http 2>&1)" != *"${password}"* ]] || fail "The password is in the log"
+# The MCP server
+! docker exec poznote-http curl --silent http://localhost:8045/ \
+    || fail "Something listens on the port of the MCP server while it is off"
+for _ in {1..30}; do
+    tools=$(mcp https tools/list '{}' --header "Authorization: Bearer ${mcp_token}")
+    [[ "${tools}" != *'"tools"'* ]] || break
+    sleep 1
+done
+names=$(jq -r '.result.tools[].name' <<< "${tools}") || fail "No tools from the MCP server: ${tools}"
+grep -qx create_note <<< "${names}" || fail "The MCP server can't write"
+! grep -qx empty_trash <<< "${names}" || fail "The MCP server ignores mcp_scope"
+for header in "Authorization: Bearer wrong" "X-Nothing: true"; do
+    status=$(mcp https tools/list '{}' --header "${header}" --output /dev/null --write-out '%{http_code}')
+    [[ "${status}" == 401 ]] || fail "The MCP server answers ${status} without the right token"
+done
+mcp https tools/call '{"name": "create_note", "arguments": {"title": "MCP", "content": "From an assistant"}}' \
+    --header "Authorization: Bearer ${mcp_token}" > /dev/null
+found=$(request https "/api/v1/notes?search=assistant" --user "admin_change_me:${password}" --header "X-User-ID: 1")
+[[ "${found}" == *'"MCP"'* ]] || fail "The note of the MCP server is missing: ${found}"
+echo "The MCP server works, only with the token"
+
+status=$(mcp public tools/list '{}' --output /dev/null --write-out '%{http_code}')
+[[ "${status}" == 401 ]] || fail "The MCP server answers ${status} without signing in"
+metadata=$(docker exec poznote-public curl --silent \
+    http://localhost:8045/.well-known/oauth-protected-resource/mcp)
+[[ "$(jq -r .resource <<< "${metadata}")" == https://mcp.example.com/mcp ]] \
+    || fail "The MCP server does not offer signing in: ${metadata}"
+echo "The MCP server offers signing in through Poznote"
+
+# Signing in with OIDC
+docker run --detach --name poznote-oidc-https --network poznote-https \
+    --network-alias oidc.example.com --env JSON_CONFIG='{"interactiveLogin": false}' \
+    "${oidc_image}" > /dev/null
+for name in https public; do
+    configure "${name}" oidc_issuer http://oidc.example.com:8080/default
+    configure "${name}" oidc_auto_create_users 1
+    configure "${name}" oidc_enabled 1
+done
+for _ in {1..30}; do
+    ! docker exec poznote-https curl --silent --fail --output /dev/null \
+        http://oidc.example.com:8080/default/.well-known/openid-configuration || break
+    sleep 1
+done
+request https /oidc_login.php --location --cookie /tmp/oidc --cookie-jar /tmp/oidc --output /dev/null
+account=$(request https /api/v1/users/me --cookie /tmp/oidc)
+[[ "$(jq -r .id <<< "${account}")" == 2 ]] || fail "Could not sign in with OIDC: ${account}"
+echo "Signing in with OIDC works"
+
+[[ "$(request https /login.php)" == *'name="password"'* ]] || fail "The password form is gone"
+page=$(request public /login.php)
+[[ "${page}" == *oidc_login.php* && "${page}" != *'name="password"'* ]] \
+    || fail "oidc_only does not hide the password form"
+
+for secret in "${password}" "${mcp_token}" "${oidc_secret}"; do
+    for name in http https; do
+        [[ "$(docker logs "poznote-${name}" 2>&1)" != *"${secret}"* ]] || fail "A secret is in the log"
+    done
+done
 
 if [[ -n "${profile}" ]]; then
     # shellcheck disable=SC2016 # expanded in the container
-    confined=$(docker exec poznote-http sh -c '
-        for pid in $(pgrep -x nginx; pgrep -x php-fpm85; pgrep -x php85); do
+    confined=$(docker exec poznote-https sh -c '
+        for pid in $(pgrep -x nginx; pgrep -x php-fpm85; pgrep -x php85; pgrep -x python3.12); do
             cat "/proc/${pid}/attr/current"
         done | sort -u')
     [[ "${confined}" == "${profile}//server (enforce)" ]] \
@@ -170,10 +264,14 @@ note=$(request http "/api/v1/notes/${id}" --user "admin_change_me:${password}" -
 [[ "${note}" == *"Still here"* ]] || fail "The note is gone after a restart: ${note}"
 echo "The note is still there after a restart"
 
-status=$(timeout 60 docker wait poznote-invalid) || fail "The app accepts a short password"
-[[ "${status}" -ne 0 ]] || fail "The app stops without an error after a wrong option"
+for name in invalid unprotected; do
+    status=$(timeout 60 docker wait "poznote-${name}") || fail "The app accepts a wrong option (${name})"
+    [[ "${status}" -ne 0 ]] || fail "The app stops without an error after a wrong option (${name})"
+done
 grep -q "at least 8 characters" <<< "$(docker logs poznote-invalid 2>&1)" \
-    || fail "No clear message about the wrong option"
+    || fail "No clear message about the wrong password"
+grep -q "Set mcp_token or mcp_public_url" <<< "$(docker logs poznote-unprotected 2>&1)" \
+    || fail "No clear message about the MCP server without protection"
 echo "A wrong option stops the app with a clear message"
 
 docker exec poznote-https sh -c 'kill -9 "$(pgrep -o -x php-fpm85)"'

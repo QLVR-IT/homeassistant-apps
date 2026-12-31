@@ -6,6 +6,21 @@
 declare admin_password
 declare certfile
 declare keyfile
+declare listen_ssl=
+declare mcp_public_url
+declare mcp_token
+
+# Keep a setting for PHP and the MCP server: setting <variable> <value>
+setting() {
+    printf '%s\n' "$2" > "/run/poznote/env/$1"
+}
+
+# Keep a secret in a file, so it is not in the environment: secret <variable> <value>
+secret() {
+    install -o www-data -g www-data -m 0400 /dev/null "/run/poznote/secrets/$1"
+    printf '%s\n' "$2" > "/run/poznote/secrets/$1"
+    setting "$1_FILE" "/run/poznote/secrets/$1"
+}
 
 # Run a command as the unprivileged user, without the token for the Supervisor
 as_user() {
@@ -17,7 +32,10 @@ if bashio::config.is_empty 'admin_password' || [[ "${#admin_password}" -lt 8 ]];
     bashio::exit.nok "admin_password must have at least 8 characters"
 fi
 
+# Start without the settings of the previous time
+rm -rf /run/poznote
 install -d -o www-data -g www-data -m 0700 /run/poznote /data/poznote
+install -d /run/poznote/{env,http.d,secrets,tls.d}
 
 if bashio::config.true 'ssl'; then
     certfile="/ssl/$(bashio::config 'certfile')"
@@ -29,13 +47,55 @@ if bashio::config.true 'ssl'; then
     install -o www-data -g www-data -m 0400 "${certfile}" /run/poznote/tls.crt
     install -o www-data -g www-data -m 0400 "${keyfile}" /run/poznote/tls.key
     {
-        echo "listen 8040 ssl;"
         echo "ssl_certificate /run/poznote/tls.crt;"
         echo "ssl_certificate_key /run/poznote/tls.key;"
-    } > /run/poznote/listen.conf
+    } > /run/poznote/tls.d/certificate.conf
+    listen_ssl=" ssl"
 else
     bashio::log.warning "HTTPS is off: passwords and notes are NOT encrypted on your network"
-    echo "listen 8040;" > /run/poznote/listen.conf
+fi
+{
+    echo "listen 8040${listen_ssl};"
+    # For the MCP server and the health check, inside the container
+    echo "listen 127.0.0.1:8041;"
+} > /run/poznote/listen.conf
+
+if bashio::config.true 'mcp'; then
+    if bashio::config.has_value 'mcp_public_url'; then
+        mcp_public_url=$(bashio::config 'mcp_public_url')
+        mcp_public_url=${mcp_public_url%/}
+        [[ "${mcp_public_url}" =~ ^https://[^/]+$ ]] \
+            || bashio::exit.nok "mcp_public_url must look like https://mcp.example.com, without a path"
+        setting POZNOTE_MCP_AUTH_PROVIDER poznote
+        setting POZNOTE_MCP_PUBLIC_URL "${mcp_public_url}"
+    elif bashio::config.has_value 'mcp_token'; then
+        mcp_token=$(bashio::config 'mcp_token')
+        [[ "${#mcp_token}" -ge 32 ]] \
+            || bashio::exit.nok "mcp_token must have at least 32 characters (e.g. 'openssl rand -hex 32')"
+        secret POZNOTE_MCP_AUTH_TOKEN "${mcp_token}"
+    else
+        bashio::exit.nok "Set mcp_token or mcp_public_url, or turn mcp off: without them, anyone on your network could read and change all notes"
+    fi
+    setting POZNOTE_MCP_SCOPE "$(bashio::config 'mcp_scope')"
+    setting POZNOTE_API_URL http://127.0.0.1:8041/api/v1
+    {
+        echo "server {"
+        echo "    listen 8045${listen_ssl};"
+        echo "    include /etc/nginx/mcp.conf;"
+        echo "}"
+    } > /run/poznote/http.d/mcp.conf
+fi
+
+if bashio::config.true 'oidc'; then
+    bashio::config.has_value 'oidc_client_id' \
+        || bashio::exit.nok "Set oidc_client_id, or turn oidc off"
+    setting POZNOTE_OIDC_CLIENT_ID "$(bashio::config 'oidc_client_id')"
+    if bashio::config.has_value 'oidc_client_secret'; then
+        secret POZNOTE_OIDC_CLIENT_SECRET "$(bashio::config 'oidc_client_secret')"
+    fi
+    setting POZNOTE_OIDC_DISABLE_NORMAL_LOGIN "$(bashio::config 'oidc_only')"
+elif bashio::config.true 'oidc_only'; then
+    bashio::exit.nok "oidc_only needs oidc to be on"
 fi
 
 # Prepares and repairs the data after an update; part of Poznote itself

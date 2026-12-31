@@ -3,6 +3,11 @@
 # changelog: Poznote
 FROM ghcr.io/timothepoznanski/poznote:7.9.0 AS poznote
 
+# Official build of the MCP server, with its own Python. Its Alpine release has to
+# match that of the base image below, and its version that of Poznote above.
+# changelog: Poznote MCP server
+FROM ghcr.io/timothepoznanski/poznote-mcp:7.9.0 AS mcp
+
 FROM ghcr.io/hassio-addons/base:22.0.1
 
 # A minimum version, because Alpine removes old ones: an exact version would break
@@ -11,6 +16,8 @@ FROM ghcr.io/hassio-addons/base:22.0.1
 # hadolint ignore=DL3018
 RUN \
     apk add --no-cache \
+        libbz2 \
+        libffi \
         "nginx>=1.30.9-r0" \
         "php85>=8.5.14-r0" \
         php85-ctype \
@@ -33,6 +40,7 @@ RUN \
         php85-xmlwriter \
         php85-zip \
         "sqlite-libs>=3.54.1-r2" \
+        xz-libs \
     && adduser -S -D -H -h /var/www -s /sbin/nologin -u 82 -G www-data www-data \
     && rm -f /etc/nginx/http.d/* /etc/php85/php-fpm.d/*
 
@@ -42,7 +50,12 @@ COPY --from=poznote /usr/local/bin/init.sh /usr/local/bin/poznote-init
 COPY --from=poznote /etc/nginx/http.d/default.conf /etc/nginx/http.d/poznote.conf
 COPY --from=poznote /usr/local/etc/php/php.ini /etc/php85/conf.d/99_poznote.ini
 COPY --from=poznote /usr/local/etc/php-fpm.d/www.conf /etc/php85/php-fpm.d/poznote.conf
+COPY --from=mcp /usr/local/bin/python3.12 /usr/local/bin/python3.12
+COPY --from=mcp /usr/local/lib /usr/local/lib
 COPY rootfs /
+
+# Fail the build when the MCP server does not match the libraries of the base image
+RUN POZNOTE_MCP_AUTH_TOKEN="test" /usr/local/bin/python3.12 -B -m poznote_mcp.server --help > /dev/null
 
 # Change the settings of Poznote where this app differs: an unprivileged user, a
 # port chosen at startup and errors in the log of the app. The checks fail the

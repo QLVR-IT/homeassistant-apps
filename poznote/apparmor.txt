@@ -16,10 +16,12 @@ profile poznote flags=(attach_disconnected,mediate_deleted) {
   capability setgid,
   capability setuid,
 
-  # The web server and PHP talk to the network, so they run in a stricter profile
+  # The web server, PHP and the MCP server talk to the network, so they run in a
+  # stricter profile
   /usr/sbin/nginx cx -> server,
   /usr/sbin/php-fpm85 cx -> server,
   /usr/bin/php85 cx -> server,
+  /usr/local/bin/python3.12 cx -> server,
 
   profile server flags=(attach_disconnected,mediate_deleted) {
     #include <abstractions/base>
@@ -57,5 +59,9 @@ profile poznote flags=(attach_disconnected,mediate_deleted) {
     /usr/sbin/{nginx,php-fpm85} mr,
     /{,usr/}{,s}bin/** mrix,
     /{,usr/}lib/** mr,
+
+    # The MCP server, which has its own Python
+    /usr/local/bin/python3.12 mr,
+    /usr/local/lib/** mr,
   }
 }

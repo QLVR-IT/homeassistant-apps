@@ -12,6 +12,8 @@ init: false
 webui: "[PROTO:ssl]://[HOST]:[PORT:8040]"
 ports:
   8040/tcp: 8040
+  # Nothing listens on this port until the option "mcp" is on
+  8045/tcp: 8045
 # The notes are in SQLite databases, which can't be copied while they are in use
 backup: cold
 map:
@@ -22,8 +24,20 @@ options:
   ssl: false
   certfile: fullchain.pem
   keyfile: privkey.pem
+  mcp: false
+  mcp_scope: write
+  oidc: false
+  oidc_only: false
 schema:
   admin_password: password
   ssl: bool
   certfile: str
   keyfile: str
+  mcp: bool
+  mcp_token: password?
+  mcp_public_url: url?
+  mcp_scope: list(read|write|admin)
+  oidc: bool
+  oidc_client_id: str?
+  oidc_client_secret: password?
+  oidc_only: bool

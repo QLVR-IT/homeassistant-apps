@@ -25,6 +25,10 @@ part of the backups of Home Assistant.
 - Several users, each with their own notes, and optional two-factor authentication.
 - Shares notes and folders with a link.
 - Has a REST API, for example for automations.
+- Optional MCP server, so AI assistants such as Claude, ChatGPT and VS Code can read
+  and write your notes.
+- Optional single sign-on with OpenID Connect (OIDC), for example with Authentik,
+  Keycloak or Microsoft Entra ID.
 - Asks you for a password before the first start, so the public default password of
   Poznote never works for the first administrator.
 - Supports HTTPS with the certificate of Home Assistant.
