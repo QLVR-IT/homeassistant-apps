@@ -62,6 +62,8 @@ RUN \
     && chown -h www-data:www-data /var/www/html/data \
     && php-fpm85 --test --allow-to-run-as-root
 
+HEALTHCHECK --start-period=2m --timeout=10s CMD ["/usr/lib/poznote/healthcheck"]
+
 LABEL \
     org.opencontainers.image.title="Home Assistant App: Poznote" \
     org.opencontainers.image.description="Take notes, manage tasks and write documentation on your own server" \

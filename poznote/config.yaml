@@ -10,7 +10,6 @@ arch:
 init: false
 # Poznote uses absolute paths, so it does not work with ingress
 webui: "[PROTO:ssl]://[HOST]:[PORT:8040]"
-watchdog: "[PROTO:ssl]://[HOST]:[PORT:8040]/api/health"
 ports:
   8040/tcp: 8040
 # The notes are in SQLite databases, which can't be copied while they are in use

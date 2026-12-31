@@ -110,19 +110,38 @@ id=$(jq -er '.note.id // .id' <<< "${created}") || fail "Could not create a note
 # shellcheck disable=SC2016 # expanded in the container
 docker run --rm --pid container:poznote-http --user www-data \
     --security-opt apparmor=unconfined --entrypoint bash "${image}" -euc '
-    pids=$(pgrep -x nginx; pgrep -x php-fpm85; pgrep -f html/workers/)
+    pids=$(pgrep -x nginx; pgrep -x php-fpm85; pgrep -x php85)
     [[ $(wc -w <<< "${pids}") -ge 6 ]]
     environment=$(for pid in ${pids}; do tr "\0" "\n" < "/proc/${pid}/environ"; done)
     [[ "${environment}" == *PATH=* && "${environment}" != *TOKEN* ]]
 ' || fail "A process is missing, runs as another user or has the token for the Supervisor"
 echo "All processes run as an unprivileged user, without the token"
 
+# An export runs in the background, in a process that PHP starts with a shell
+session=(--cookie /tmp/cookies --cookie-jar /tmp/cookies)
+page=$(request http /login.php "${session[@]}")
+[[ "${page}" =~ name=\"csrf_token\"\ value=\"([^\"]+)\" ]] || fail "No token in the login form"
+request http /login.php "${session[@]}" --output /dev/null \
+    --data-urlencode "csrf_token=${BASH_REMATCH[1]}" \
+    --data-urlencode "username=admin_change_me" --data-urlencode "password=${password}"
+page=$(request http /backup_export.php "${session[@]}")
+[[ "${page}" =~ csrfToken[^0-9a-f]+([0-9a-f]{64}) ]] || fail "Could not sign in"
+token=${BASH_REMATCH[1]}
+job=$(request http '/api_backup_job.php?action=start' "${session[@]}" --data "csrf_token=${token}")
+for _ in {1..20}; do
+    [[ "$(jq -r .job.status <<< "${job}")" =~ ^(queued|running)$ ]] || break
+    sleep 1
+    job=$(request http '/api_backup_job.php?action=status' "${session[@]}")
+done
+[[ "$(jq -r .job.status <<< "${job}")" == "done" ]] || fail "The export failed: ${job}"
+echo "An export in the background works"
+
 [[ "$(docker logs poznote-http 2>&1)" != *"${password}"* ]] || fail "The password is in the log"
 
 if [[ -n "${profile}" ]]; then
     # shellcheck disable=SC2016 # expanded in the container
     confined=$(docker exec poznote-http sh -c '
-        for pid in $(pgrep -x nginx; pgrep -x php-fpm85; pgrep -f html/workers/); do
+        for pid in $(pgrep -x nginx; pgrep -x php-fpm85; pgrep -x php85); do
             cat "/proc/${pid}/attr/current"
         done | sort -u')
     [[ "${confined}" == "${profile}//server (enforce)" ]] \
@@ -134,6 +153,13 @@ if [[ -n "${profile}" ]]; then
         --entrypoint /bin/busybox "${image}" touch /etc/not-allowed 2> /dev/null \
         || fail "The profile allows Poznote to write to /etc"
 fi
+
+for name in http https; do
+    # Run it now, because Docker waits 30 seconds for the first time
+    docker exec "poznote-${name}" /usr/lib/poznote/healthcheck \
+        || fail "The health check fails (${name})"
+done
+echo "The health check works"
 
 docker stop --time 20 poznote-http > /dev/null
 status=$(docker inspect --format '{{.State.ExitCode}}' poznote-http)

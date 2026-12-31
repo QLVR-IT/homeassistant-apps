@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Check that Poznote responds. Home Assistant restarts the app when this fails and
+# the watchdog is on.
+scheme=http
+if grep -q ssl /run/poznote/listen.conf; then
+    scheme=https
+fi
+# The certificate is for the name of the user, not for this address
+curl --fail --silent --insecure --max-time 9 --output /dev/null \
+    "${scheme}://127.0.0.1:8040/api/health" || exit 1
