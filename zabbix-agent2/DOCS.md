@@ -55,6 +55,10 @@ unexpectedly, and problems found by the Supervisor.
 3. Link the template `Home Assistant by Zabbix agent active` to the host, next to
    the Linux template.
 
+To update the template, import the newest file in the same way, with **Update
+existing** and **Create new** selected. The changelog mentions when the template
+changed.
+
 This template uses active checks, so `serveractive` must be set. An app counts as
 stopped unexpectedly if it failed, or if it is stopped while **Start on boot** is
 enabled. Exclude apps with the macro `{$HA.APP.NOT_MATCHES}`.
