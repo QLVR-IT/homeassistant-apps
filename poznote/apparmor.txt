@@ -42,6 +42,9 @@ profile poznote flags=(attach_disconnected,mediate_deleted) {
     /data/poznote/** rwkl,
     /run/poznote/ rw,
     /run/poznote/** rwk,
+    # Shared memory of PHP, which has no name, and the log that it opens by its path
+    / rw,
+    owner @{PROC}/@{pid}/fd/2 w,
     /tmp/ rw,
     /tmp/** rwk,
 
