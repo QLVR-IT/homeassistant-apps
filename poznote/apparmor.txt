@@ -1,0 +1,58 @@
+#include <tunables/global>
+
+# Home Assistant replaces the name of this profile with the ID of the app
+profile poznote flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+
+  # S6 overlay, Bashio and the preparation of the data
+  file,
+  network,
+  signal,
+  capability chown,
+  capability dac_override,
+  capability fowner,
+  capability fsetid,
+  capability kill,
+  capability setgid,
+  capability setuid,
+
+  # The web server and PHP talk to the network, so they run in a stricter profile
+  /usr/sbin/nginx cx -> server,
+  /usr/sbin/php-fpm85 cx -> server,
+  /usr/bin/php85 cx -> server,
+
+  profile server flags=(attach_disconnected,mediate_deleted) {
+    #include <abstractions/base>
+
+    network inet,
+    network inet6,
+    network netlink raw,
+    network unix,
+
+    # Start and stop by S6 overlay, and jobs that PHP starts and stops itself
+    signal (receive) peer=*_poznote,
+    signal (receive) peer=poznote,
+    signal (send, receive) peer=@{profile_name},
+
+    # Poznote reads its code and settings, but can only write its own data
+    /** r,
+    /dev/{null,tty} rw,
+    /dev/pts/* rw,
+    /data/poznote/ rw,
+    /data/poznote/** rwkl,
+    /run/poznote/ rw,
+    /run/poznote/** rwk,
+    /tmp/ rw,
+    /tmp/** rwk,
+
+    # Options with the password, certificates and the token for the Supervisor API
+    deny /data/options.json rwklmx,
+    deny /ssl/** rwklmx,
+    deny /run/{s6,s6-rc*}/** rwklmx,
+
+    # Background jobs, such as an export, are started with a shell
+    /usr/sbin/{nginx,php-fpm85} mr,
+    /{,usr/}{,s}bin/** mrix,
+    /{,usr/}lib/** mr,
+  }
+}

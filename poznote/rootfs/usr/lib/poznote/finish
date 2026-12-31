@@ -1,0 +1,24 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Stop the container when a service exits, so Home Assistant notices the failure
+# Usage: finish <service> <exit code> <signal>
+# ==============================================================================
+declare service=${1}
+declare exit_code=${2}
+declare exit_signal=${3}
+declare result=/run/s6-linux-init-container-results/exitcode
+
+bashio::log.info "${service} stopped (exit code ${exit_code}, signal ${exit_signal})"
+
+# 256 means the process was killed by a signal
+if [[ "${exit_code}" -eq 256 ]]; then
+    exit_code=$((128 + exit_signal))
+fi
+
+# 143 is SIGTERM: a regular shutdown. Keep the code of the first service that failed.
+if [[ "${exit_code}" -ne 143 ]] && [[ "$(cat "${result}" 2> /dev/null || echo 0)" -eq 0 ]]; then
+    echo "${exit_code}" > "${result}"
+fi
+
+exec /run/s6/basedir/bin/halt

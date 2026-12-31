@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/lib/poznote/finish nginx "$1" "$2"

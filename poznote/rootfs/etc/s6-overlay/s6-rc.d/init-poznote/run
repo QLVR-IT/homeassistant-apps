@@ -1,0 +1,48 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Check the options, prepare the data folder and secure the first administrator
+# ==============================================================================
+declare admin_password
+declare certfile
+declare keyfile
+
+# Run a command as the unprivileged user, without the token for the Supervisor
+as_user() {
+    env -u SUPERVISOR_TOKEN -u HASSIO_TOKEN s6-setuidgid www-data "$@"
+}
+
+admin_password=$(bashio::config 'admin_password')
+if bashio::config.is_empty 'admin_password' || [[ "${#admin_password}" -lt 8 ]]; then
+    bashio::exit.nok "admin_password must have at least 8 characters"
+fi
+
+install -d -o www-data -g www-data -m 0700 /run/poznote /data/poznote
+
+if bashio::config.true 'ssl'; then
+    certfile="/ssl/$(bashio::config 'certfile')"
+    keyfile="/ssl/$(bashio::config 'keyfile')"
+    [[ -f "${certfile}" ]] || bashio::exit.nok "Certificate not found: ${certfile}"
+    [[ -f "${keyfile}" ]] || bashio::exit.nok "Private key not found: ${keyfile}"
+
+    # Only root can read the private key, and nginx does not run as root
+    install -o www-data -g www-data -m 0400 "${certfile}" /run/poznote/tls.crt
+    install -o www-data -g www-data -m 0400 "${keyfile}" /run/poznote/tls.key
+    {
+        echo "listen 8040 ssl;"
+        echo "ssl_certificate /run/poznote/tls.crt;"
+        echo "ssl_certificate_key /run/poznote/tls.key;"
+    } > /run/poznote/listen.conf
+else
+    bashio::log.warning "HTTPS is off: passwords and notes are NOT encrypted on your network"
+    echo "listen 8040;" > /run/poznote/listen.conf
+fi
+
+# Prepares and repairs the data after an update; part of Poznote itself
+bashio::log.info "Preparing the data of Poznote..."
+as_user /usr/local/bin/poznote-init \
+    || bashio::exit.nok "Could not prepare the data of Poznote"
+
+# Before the web server starts, so the default password never works
+as_user php /usr/lib/poznote/secure-admin.php <<< "${admin_password}" \
+    || bashio::exit.nok "Could not set the password of the administrator"

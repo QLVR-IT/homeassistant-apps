@@ -1,0 +1,19 @@
+configuration:
+  admin_password:
+    name: Administrator password
+    description: >-
+      First password of the administrator "admin_change_me", at least 8 characters.
+      Change it later in Poznote itself; this option then has no effect.
+  ssl:
+    name: Use HTTPS
+    description: >-
+      Encrypts the connection. Needs a certificate, and some functions of Poznote,
+      such as offline notes, only work with HTTPS.
+  certfile:
+    name: Certificate
+    description: File name of the certificate in the ssl folder. Only used with HTTPS.
+  keyfile:
+    name: Private key
+    description: File name of the private key in the ssl folder. Only used with HTTPS.
+network:
+  8040/tcp: Web interface and API of Poznote
