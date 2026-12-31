@@ -1,3 +1,11 @@
+# 3.2.1 (2026-12-31)
+
+## What’s changed
+
+## ⬆️ Dependency updates
+
+- ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v22.0.1 @[dependabot[bot]](https://github.com/apps/dependabot) ([#26](https://github.com/QLVR-IT/homeassistant-apps/pull/26))
+
 # 3.2.0 (2026-12-31)
 
 ## What’s changed
