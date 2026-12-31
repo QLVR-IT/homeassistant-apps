@@ -3,7 +3,7 @@
 # changelog: Zabbix Agent 2
 FROM zabbix/zabbix-agent2:alpine-8.0.1 AS zabbix
 
-FROM ghcr.io/hassio-addons/base:22.0.0
+FROM ghcr.io/hassio-addons/base:22.0.1
 
 # A minimum version, because Alpine removes old ones: an exact version would break
 # the build on the devices of users. packages.yaml raises it for security fixes.
