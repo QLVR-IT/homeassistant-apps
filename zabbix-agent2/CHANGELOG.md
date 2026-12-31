@@ -1,3 +1,11 @@
+# 3.2.1 (2026-12-31)
+
+## What’s changed
+
+## ⬆️ Dependency updates
+
+- ⬆️ Update pcre2 to version 10.49-r0 to fix security issues @[github-actions[bot]](https://github.com/apps/github-actions) ([#27](https://github.com/QLVR-IT/homeassistant-apps/pull/27))
+
 # 3.2.0 (2026-12-31)
 
 ## What’s changed
