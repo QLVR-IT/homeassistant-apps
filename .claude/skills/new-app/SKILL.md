@@ -63,7 +63,7 @@ Follow `zabbix-agent2/README.md`, which has the style of the Home Assistant Comm
 2. Badges directly below it: version (read from `config.yaml` on `main`), project stage (the same as `stage` in `config.yaml`), license, CI, supported architectures and last commit. Keep the badges of one row on one line, or some viewers put them below each other.
 3. One sentence that says what the app does.
 4. A screenshot or other image that shows the result, with an alt text. Make it with invented data in a test environment: no real addresses, host names or data of clients. Keep it below 300 kB.
-5. `## About`: what the software is, what the app adds and the link `:book: Read the full app documentation`.
+5. `## About`: what the software is, what the app adds and the link `📖 Read the full app documentation`.
 6. `## Features`: only what the app really does.
 7. `## Installation`: the button that adds the repository and a few short steps up to a working app. Add a subheading for what the user has to do outside Home Assistant, such as importing and updating a template. Leave all options and details to `DOCS.md`.
 8. `## Support` and `## License`.
@@ -92,5 +92,5 @@ gh api repos/QLVR-IT/homeassistant-apps/labels -f name=<app> -f color=5319E7 -f 
 1. Go through the guideline pages from step 1 again and compare them with the result. Report every deviation in the pull request.
 2. Run the commands from `CLAUDE.md`. Build for the other architecture with `docker build --platform linux/arm64`, or leave that to GitHub Actions and say so.
 3. Test a wrong configuration, a restart and a failing main process.
-4. Add the app to the root `README.md`: a block under "Apps" with the version badge, which reads `config.yaml` on `main`, and the links to the documentation (with `:book:`) and changelog, and a row in the license table. Add to `CLAUDE.md` only what can't be learned from the code.
+4. Add the app to the root `README.md`: a block under "Apps" with the version badge, which reads `config.yaml` on `main`, and the links to the documentation (with `📖`) and changelog, and a row in the license table. Add to `CLAUDE.md` only what can't be learned from the code.
 5. Ask Stefan to test it on a real Home Assistant before the merge: copy the folder to `local_apps` with the Samba or SSH app, then choose **Check for updates** in the app store. List in the pull request what to check, and which permissions the app has and why.
