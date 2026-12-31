@@ -17,7 +17,7 @@ Zabbix server or proxy.
 You see how the machine is doing, and also whether Home Assistant itself responds,
 needs an update or has an app that stopped.
 
-[:book: Read the full app documentation][docs]
+[📖 Read the full app documentation][docs]
 
 ## Features
 

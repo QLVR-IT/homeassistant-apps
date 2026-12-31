@@ -87,7 +87,7 @@ Everything in this repository is in English: code, documentation, issues, pull r
 
 Every app has a `README.md` in the same style, with badges below the title and a screenshot. The `new-app` skill describes it. Update the README and the screenshot when a change makes them wrong.
 
-Use :book: (`:book:` or 📖) as the emoji for documentation, never :books:.
+Use 📖 as the emoji for documentation, never 📚. Write the character itself: Home Assistant shows codes such as `:book:` as text.
 
 ## Keeping this file up to date
 
