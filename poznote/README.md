@@ -54,6 +54,11 @@ the sidebar of Home Assistant.
 
 The connection is not encrypted until you [turn on HTTPS][https].
 
+### Move from Docker
+
+Do you already run Poznote with Docker? Follow the guide to
+[move your notes to this app][migration].
+
 ## Support
 
 Got a question or found a bug? [Open an issue on GitHub][issues]. Issues are
@@ -76,6 +81,7 @@ license, which is also the [MIT License][poznote-license].
 [issues]: https://github.com/QLVR-IT/homeassistant-apps/issues
 [license-shield]: https://img.shields.io/badge/license-MIT-blue.svg
 [license]: https://github.com/QLVR-IT/homeassistant-apps/blob/main/LICENSE
+[migration]: https://github.com/QLVR-IT/homeassistant-apps/blob/main/poznote/MIGRATION.md
 [poznote-license]: https://github.com/timothepoznanski/poznote/blob/main/LICENCE
 [poznote]: https://poznote.com
 [repository-shield]: https://img.shields.io/badge/Add%20repository%20to%20my-Home%20Assistant-41BDF5?logo=home-assistant&style=for-the-badge

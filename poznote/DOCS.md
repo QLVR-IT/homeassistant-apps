@@ -184,8 +184,9 @@ The notes, attachments and settings are part of every backup of Home Assistant t
 includes this app. The app stops while the backup is made, so that the databases are
 complete, and starts again after it.
 
-Poznote can also export your notes, under **Settings > Backup / Export**. Use such an
-export to move from another installation of Poznote to this app.
+Poznote can also make a backup file of your notes, under **Settings > Backup &
+restore**. To move from Poznote in Docker to this app, follow the
+[migration guide](https://github.com/QLVR-IT/homeassistant-apps/blob/main/poznote/MIGRATION.md).
 
 Removing the app and its data also removes your notes.
 
