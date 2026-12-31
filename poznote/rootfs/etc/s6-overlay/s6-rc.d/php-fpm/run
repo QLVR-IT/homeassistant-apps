@@ -1,0 +1,10 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Start PHP, which runs Poznote
+# ==============================================================================
+# PHP opens the log by its path, which only the owner is allowed to do
+chown www-data /proc/self/fd/2
+
+exec s6-envdir /run/poznote/env env -u SUPERVISOR_TOKEN -u HASSIO_TOKEN \
+    s6-setuidgid www-data /usr/sbin/php-fpm85 --nodaemonize

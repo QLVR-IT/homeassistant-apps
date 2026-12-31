@@ -8,6 +8,9 @@ FROM ghcr.io/zizmorcore/zizmor:1.34.0 AS zizmor
 # Same release as the agent
 FROM zabbix/zabbix-server-pgsql:alpine-8.0.1 AS zabbix
 
+# Identity provider to test signing in with OIDC
+FROM ghcr.io/navikt/mock-oauth2-server:2.1.10 AS oidc
+
 FROM python:3.15.3-slim AS python
 
 FROM python AS lint

@@ -1,0 +1,8 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Start the web server
+# ==============================================================================
+bashio::log.info "Starting Poznote..."
+exec env -u SUPERVISOR_TOKEN -u HASSIO_TOKEN s6-setuidgid www-data \
+    /usr/sbin/nginx -e stderr -g "daemon off;"

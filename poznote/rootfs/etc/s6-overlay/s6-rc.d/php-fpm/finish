@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/lib/poznote/finish php-fpm "$1" "$2"

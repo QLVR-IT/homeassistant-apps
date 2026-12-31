@@ -44,3 +44,11 @@ updates:
         update-types:
           - version-update:semver-major
           - version-update:semver-minor
+  - package-ecosystem: docker
+    directory: /poznote
+    schedule:
+      interval: weekly
+    assignees: [Stefan-de-Wit]
+    groups:
+      poznote:
+        patterns: ["*"]

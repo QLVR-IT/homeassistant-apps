@@ -1,0 +1,7 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Send reminders by email, webhook and push notification
+# ==============================================================================
+exec env -u SUPERVISOR_TOKEN -u HASSIO_TOKEN s6-setuidgid www-data \
+    /usr/bin/php85 /var/www/html/workers/reminder-email-worker.php

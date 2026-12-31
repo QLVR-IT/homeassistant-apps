@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Check that Poznote responds. Home Assistant restarts the app when this fails and
+# the watchdog is on.
+curl --fail --silent --max-time 9 --output /dev/null \
+    http://127.0.0.1:8041/api/health || exit 1
