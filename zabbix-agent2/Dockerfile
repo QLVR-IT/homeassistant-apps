@@ -10,7 +10,7 @@ FROM ghcr.io/hassio-addons/base:22.0.0
 RUN \
     apk add --no-cache \
         "ca-certificates>=20261020-r0" \
-        "pcre2>=10.46-r0" \
+        "pcre2>=10.49-r0" \
     && addgroup -S zabbix \
     && adduser -S -D -H -h /var/lib/zabbix -s /sbin/nologin -G zabbix zabbix \
     && mkdir -p /etc/zabbix
