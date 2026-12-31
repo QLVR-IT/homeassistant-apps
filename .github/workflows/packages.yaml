@@ -1,0 +1,84 @@
+name: Update Alpine packages
+
+# Dependabot does not know the Alpine packages in a Dockerfile. When one gets a
+# security fix, open a pull request that releases a new version of the app.
+on:
+  schedule:
+    - cron: '17 5 * * 3'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  update:
+    name: Update packages
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      statuses: write
+    outputs:
+      sha: ${{ steps.release.outputs.sha }}
+    env:
+      BRANCH: alpine-packages
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # The credentials are needed to push the commits
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[artipacked]
+        with:
+          fetch-depth: 0
+
+      - name: Look for security updates
+        id: packages
+        run: |
+          .github/scripts/update-packages.sh > updates.txt
+          tee -a "${GITHUB_STEP_SUMMARY}" < updates.txt
+          if [[ ! -s updates.txt ]]; then
+            echo "No security updates" | tee -a "${GITHUB_STEP_SUMMARY}"
+          elif git rev-parse --quiet --verify "origin/${BRANCH}" \
+            && [[ "$(git merge-base HEAD "origin/${BRANCH}")" == "${GITHUB_SHA}" ]] \
+            && git diff --quiet "origin/${BRANCH}" -- '*/Dockerfile'; then
+            echo "The pull request is already up to date" | tee -a "${GITHUB_STEP_SUMMARY}"
+          else
+            echo "changed=true" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Open a pull request
+        id: release
+        if: steps.packages.outputs.changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --create "${BRANCH}"
+          git commit --quiet --all --message "Update Alpine packages [skip actions]"
+          git push --force origin "HEAD:${BRANCH}"
+
+          body="Security updates of Alpine packages. Merging this releases the new version.
+
+          $(cat updates.txt)"
+          url=$(gh pr list --head "${BRANCH}" --json url --jq '.[0].url // ""')
+          if [[ -n "${url}" ]]; then
+            gh api --silent --method PATCH "repos/${GITHUB_REPOSITORY}/pulls/${url##*/}" --field body="${body}"
+          else
+            url=$(gh pr create --head "${BRANCH}" --base main --title "Update Alpine packages" \
+              --body "${body}" --assignee Stefan-de-Wit)
+          fi
+
+          releases=$(.github/scripts/prepare-release.sh "${GITHUB_SHA}" "${url}" github-actions)
+          title=$(paste --serial --delimiters=, <<< "${releases}")
+          .github/scripts/commit-release.sh "${BRANCH}" "${url##*/}" "${title//,/, }"
+
+  check:
+    name: Check
+    needs: update
+    if: needs.update.outputs.sha
+    permissions:
+      contents: read
+      statuses: write
+    uses: ./.github/workflows/release-checks.yaml
+    with:
+      sha: ${{ needs.update.outputs.sha }}

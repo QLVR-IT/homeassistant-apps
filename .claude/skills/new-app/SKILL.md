@@ -62,6 +62,8 @@ CI finds every folder with a `config.yaml` by itself. Run `.github/scripts/check
 - `.github/dependabot.yml`: a `docker` entry of its own for the new folder, so that the app gets its own pull requests. Add an `ignore` rule if the software has to stay on a certain release.
 - `Dockerfile`: a comment `# changelog: <name>` directly above a `FROM` gives that image a readable name in the changelog.
 
+- `Dockerfile`: Alpine packages with a minimum version in quotes, `"<package>>=<version>"`. Only packages named like this are checked for security fixes, so also name libraries that matter and would otherwise come along as a dependency.
+
 `release.yaml` then turns updates of the images into new versions of the app.
 
 ## 4. Test and finish

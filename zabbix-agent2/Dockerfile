@@ -5,13 +5,12 @@ FROM zabbix/zabbix-agent2:alpine-8.0.1 AS zabbix
 
 FROM ghcr.io/hassio-addons/base:22.0.0
 
-# Not pinned: Alpine removes old package versions, which would break the build on
-# the devices of users. The exact version of the base image limits the changes.
-# hadolint ignore=DL3018
+# A minimum version, because Alpine removes old ones: an exact version would break
+# the build on the devices of users. packages.yaml raises it for security fixes.
 RUN \
     apk add --no-cache \
-        ca-certificates \
-        pcre2 \
+        "ca-certificates>=20261020-r0" \
+        "pcre2>=10.49-r0" \
     && addgroup -S zabbix \
     && adduser -S -D -H -h /var/lib/zabbix -s /sbin/nologin -G zabbix zabbix \
     && mkdir -p /etc/zabbix
