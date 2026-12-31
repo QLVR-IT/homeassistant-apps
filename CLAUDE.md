@@ -53,7 +53,8 @@ The linter for `config.yaml` only runs in GitHub Actions.
 4. Update `README.md`, `DOCS.md` and all files in `translations/` in the same pull request.
 5. Open a pull request with `Closes #12`. Say what changed, how it was tested and what is left to do.
 6. Remove `bezig` and add `actie-stefan` (waiting for Stefan) to the issue, even when the work is done. Say in a comment what Stefan has to check or decide.
-7. Stefan merges, which releases the change.
+7. Stefan merges, which releases the change. GitHub then deletes the branch.
+8. After the merge, delete the local branch and check that no merged branch is left on GitHub. This needs no permission; a branch with work that isn't merged does.
 
 Dependabot pull requests for `zabbix-agent2` get their version and changelog from `release.yaml`. Don't add those by hand.
 
@@ -64,7 +65,7 @@ Claude Code works on GitHub under Stefan's account, so write with care.
 - Opening pull requests and posting comments is fine without asking. Ask when in doubt.
 - Start every comment with `🤖 **Claude:**`, so it is clear who is writing.
 - Don't push to `main`. Merge, release or deploy only when Stefan explicitly asks.
-- Agree on destructive steps first, such as force-push, deleting branches or data, and rewriting history.
+- Agree on destructive steps first, such as force-push, deleting unmerged branches or data, and rewriting history.
 - No references to AI tools as author in commits, pull requests and issues, so no `Co-Authored-By` or `Generated with`. The opening of comments is the exception.
 - Issues are closed by a merged pull request or by Stefan.
 
@@ -84,6 +85,8 @@ This repository is public, including its history, issues and comments.
 ## Language
 
 Everything in this repository is in English: code, documentation, issues, pull requests, comments and commit messages. The exception is `translations/nl.yaml`: every app has English and Dutch translations. Talk to Stefan in Dutch.
+
+Use :book: (`:book:` or 📖) as the emoji for documentation, never :books:.
 
 ## Keeping this file up to date
 

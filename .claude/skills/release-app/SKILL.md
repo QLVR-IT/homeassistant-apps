@@ -27,7 +27,7 @@ Merging to `main` publishes the version, so this prepares a pull request and nev
    - Describe the change @Stefan-de-Wit ([#12](https://github.com/QLVR-IT/homeassistant-apps/pull/12))
    ```
 
-   Use these categories, in this order, and leave out empty ones: `🚨 Breaking changes`, `✨ New features`, `🐛 Bug fixes`, `🚀 Enhancements`, `🧰 Maintenance`, `📚 Documentation`, `🌎 Translations`, `⬆️ Dependency updates`. Start lines about bugs and dependencies with their emoji too.
+   Use these categories, in this order, and leave out empty ones: `🚨 Breaking changes`, `✨ New features`, `🐛 Bug fixes`, `🚀 Enhancements`, `🧰 Maintenance`, `📖 Documentation`, `🌎 Translations`, `⬆️ Dependency updates`. Start lines about bugs and dependencies with their emoji too.
 
    Write the version without brackets or a `v`. Home Assistant searches for `# 1.2.0` to show only what is new since the installed version. The number of the pull request is known after opening it, so add it in a second commit.
 
