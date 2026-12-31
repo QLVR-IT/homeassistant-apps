@@ -5,7 +5,7 @@ name: Prepare release
 on:
   pull_request:
     branches: [main]
-    paths: [zabbix-agent2/Dockerfile]
+    paths: ['*/Dockerfile']
 
 permissions: {}
 
@@ -27,7 +27,6 @@ jobs:
     outputs:
       sha: ${{ steps.commit.outputs.sha }}
     env:
-      APP: zabbix-agent2
       BRANCH: ${{ github.head_ref }}
       GH_TOKEN: ${{ github.token }}
       PR: ${{ github.event.number }}
@@ -42,23 +41,25 @@ jobs:
       - name: Update version and changelog
         id: release
         run: |
-          version=$(.github/scripts/prepare-release.sh "${APP}" "$(git merge-base origin/main HEAD)" "${PR_URL}")
-          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+          releases=$(.github/scripts/prepare-release.sh \
+            "$(git merge-base origin/main HEAD)" "${PR_URL}" dependabot)
+          title=$(paste --serial --delimiters=, <<< "${releases}")
+          echo "title=${title//,/, }" >> "${GITHUB_OUTPUT}"
 
       # "[dependabot skip]" lets Dependabot keep updating its own pull request.
       # "[skip actions]" prevents workflow runs that wait for manual approval.
       - name: Commit
         id: commit
-        if: steps.release.outputs.version
+        if: steps.release.outputs.title
         env:
-          VERSION: ${{ steps.release.outputs.version }}
+          TITLE: ${{ steps.release.outputs.title }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit --all --message "Release ${VERSION} [dependabot skip] [skip actions]"
+          git commit --all --message "Release ${TITLE} [dependabot skip] [skip actions]"
           git push origin "HEAD:${BRANCH}"
           gh api --silent --method PATCH "repos/${GITHUB_REPOSITORY}/pulls/${PR}" \
-            --field title="Zabbix Agent 2 app ${VERSION}"
+            --field title="${TITLE}"
           sha=$(git rev-parse HEAD)
           echo "sha=${sha}" >> "${GITHUB_OUTPUT}"
           gh api --silent "repos/${GITHUB_REPOSITORY}/statuses/${sha}" \
@@ -72,7 +73,7 @@ jobs:
     if: needs.release.outputs.sha
     permissions:
       contents: read
-    uses: ./.github/workflows/zabbix-agent2.yaml
+    uses: ./.github/workflows/ci.yaml
     with:
       ref: ${{ needs.release.outputs.sha }}
 

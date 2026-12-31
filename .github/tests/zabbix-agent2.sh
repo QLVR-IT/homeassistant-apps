@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Start the app with a fake Supervisor and query the agent like Zabbix does.
-# Usage: smoke-test.sh <app image> [loaded AppArmor profile]
+# Usage: zabbix-agent2.sh <app image> [loaded AppArmor profile]
 set -euo pipefail
 
 image=$1
@@ -8,6 +8,14 @@ profile=${2:-}
 options=()
 [[ -z "${profile}" ]] || options=(--security-opt "apparmor=${profile}")
 psk=$(openssl rand -hex 32)
+app_options=$(jq --null-input --arg psk "${psk}" '{
+    server: "0.0.0.0/0",
+    hostname: "smoke",
+    tlspsk_identity: "smoke",
+    tlspsk_secret: $psk,
+    debug_level: 3,
+    allow_remote_commands: false
+}')
 scripts=$(cd "$(dirname "$0")" && pwd)
 
 # shellcheck disable=SC2329 # used by the trap below
@@ -30,7 +38,7 @@ get() {
 
 docker network create smoke > /dev/null
 docker run --detach --name smoke-supervisor --network smoke \
-    --network-alias supervisor --env PSK="${psk}" \
+    --network-alias supervisor --env OPTIONS="${app_options}" \
     --volume "${scripts}/fake-supervisor.py:/fake-supervisor.py:ro" \
     python:3-alpine python -u /fake-supervisor.py > /dev/null
 until grep -q ready <<< "$(docker logs smoke-supervisor 2>&1)"; do sleep 1; done
@@ -77,6 +85,11 @@ if [[ -n "${profile}" ]]; then
     [[ "${confined}" == "${profile}//agent (enforce)" ]] \
         || fail "The agent runs with profile: ${confined}"
     echo "The agent runs with profile: ${confined}"
+
+    # check-apparmor-log.sh expects this write in the log
+    ! docker run --rm --security-opt "apparmor=${profile}//agent" \
+        --entrypoint /bin/busybox "${image}" touch /etc/not-allowed 2> /dev/null \
+        || fail "The profile allows the agent to write to /etc"
 fi
 
 docker stop --time 20 smoke-app > /dev/null
