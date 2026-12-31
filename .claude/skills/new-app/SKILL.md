@@ -54,14 +54,15 @@ Points to get right:
 - **Failure**: add a `finish` script that stops the container when the program crashes and keeps the exit code of the first service that failed.
 - **Licence**: only copy code from another project if its licence allows it, and keep its notice.
 
-## 3. Extend the automation
+## 3. Add it to the automation
 
-The workflows were written for one app. With a second app, make them shared instead of copying them:
+CI finds every folder with a `config.yaml` by itself. Run `.github/scripts/check-apps.sh` to see what is missing, and add:
 
-- `.github/workflows/zabbix-agent2.yaml`: lint, build and test every app, for example with a matrix. Rename it to something general, and update the reference in `release.yaml`. Keep exactly one final job named `Checks` that depends on all others, because `main` requires that check. Two workflows that each report `Checks` can hide a failure.
-- `.github/scripts/smoke-test.sh` and `fake-supervisor.py`: written for Zabbix. Give the new app its own test that proves it does its job, not only that it starts. Share the fake Supervisor where that keeps things simple.
-- `.github/dependabot.yml`: add a `docker` entry for the new folder.
-- `.github/workflows/release.yaml` and `.github/scripts/prepare-release.sh`: the path, app name and image names are fixed to Zabbix. Make them general, or leave the new app out and say in the pull request that its updates need the `release-app` skill.
+- `.github/tests/<app>.sh <image> [AppArmor profile]`: a test that proves the app does its job, not only that it starts. `fake-supervisor.py` in the same folder answers for the Supervisor and takes the options of the app as JSON in `OPTIONS`. With an AppArmor profile, the test has to try to write `/etc/not-allowed` under the profile of the main process, because `check-apparmor-log.sh` uses that to prove that the profile works.
+- `.github/dependabot.yml`: a `docker` entry of its own for the new folder, so that the app gets its own pull requests. Add an `ignore` rule if the software has to stay on a certain release.
+- `Dockerfile`: a comment `# changelog: <name>` directly above a `FROM` gives that image a readable name in the changelog.
+
+`release.yaml` then turns updates of the images into new versions of the app.
 
 ## 4. Test and finish
 

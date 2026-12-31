@@ -19,7 +19,8 @@ Run from the root of the repository. Only Docker is needed.
 - Lint YAML: `docker run --rm -v "$PWD:/repo:ro" -w /repo python:3-alpine sh -c 'pip install -q yamllint && yamllint .'`
 - Lint workflows: `docker run --rm -v "$PWD:/repo:ro" -w /repo ghcr.io/zizmorcore/zizmor:1.34.0 --min-severity medium .`
 - Build: `docker build --tag <app> <app folder>`
-- Test `zabbix-agent2`: `.github/scripts/smoke-test.sh <image>`, which starts the app with a fake Supervisor
+- Test: `.github/tests/<app>.sh <image>`, which starts the app with a fake Supervisor
+- Check that every app is part of the automation: `.github/scripts/check-apps.sh`
 
 The linter for `config.yaml` only runs in GitHub Actions.
 
@@ -56,7 +57,7 @@ The linter for `config.yaml` only runs in GitHub Actions.
 7. Stefan merges, which releases the change. GitHub then deletes the branch.
 8. After the merge, delete the local branch and check that no merged branch is left on GitHub. This needs no permission; a branch with work that isn't merged does.
 
-Dependabot pull requests for `zabbix-agent2` get their version and changelog from `release.yaml`. Don't add those by hand.
+Dependabot pull requests that update an app get their version and changelog from `release.yaml`. Don't add those by hand. Stefan approves every update; nothing merges automatically.
 
 ## GitHub
 

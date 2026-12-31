@@ -6,7 +6,7 @@ argument-hint: "[app folder]"
 
 # Prepare a release
 
-Merging to `main` publishes the version, so this prepares a pull request and never merges it. Skip pull requests from Dependabot for `zabbix-agent2`: `release.yaml` handles those.
+Merging to `main` publishes the version, so this prepares a pull request and never merges it. Skip pull requests from Dependabot: `release.yaml` handles those. It makes a new minor or major version of an image a minor release, and everything else a patch. Only step in when an update needs a major version: raise it by hand in that pull request, and the automation leaves it alone.
 
 1. **Collect the changes** to this app: run `git fetch origin` and `git diff origin/main...HEAD -- <app folder>`. Also check whether `main` already raised the version in the meantime.
 2. **Choose the version**, counting from the one on `main`:
