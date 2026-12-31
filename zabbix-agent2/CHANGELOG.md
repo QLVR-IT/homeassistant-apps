@@ -1,72 +1,91 @@
-# [3.2.0] - 2026-12-31
+# 3.2.0 (2026-12-31)
 
-## New
+## What’s changed
 
-- Add an AppArmor profile, which limits what the agent can read, write and run.
-  Remote commands are limited by it too: they can only write to `/tmp`
+## ✨ New features
 
-# [3.1.0] - 2026-12-24
+- Add an AppArmor profile, which limits what the agent can read, write and run. Remote commands are limited by it too: they can only write to `/tmp` @Stefan-de-Wit ([#13](https://github.com/QLVR-IT/homeassistant-apps/pull/13))
 
-## New
+# 3.1.0 (2026-12-24)
 
-- Monitor Home Assistant itself: availability, updates, stopped apps and problems
-- Add a template for Zabbix 8.0, see the documentation
+## What’s changed
 
-## Fix
+## ✨ New features
 
-- Accept valid PSK secrets: version 3.0.0 rejected all of them
+- Monitor Home Assistant itself: availability, updates, stopped apps and problems @Stefan-de-Wit ([#5](https://github.com/QLVR-IT/homeassistant-apps/pull/5))
+- Add a template for Zabbix 8.0, see the documentation @Stefan-de-Wit ([#5](https://github.com/QLVR-IT/homeassistant-apps/pull/5))
 
-# [3.0.0] - 2026-12-24
+## 🐛 Bug fixes
 
-## Breaking changes
+- 🐛 Accept valid PSK secrets: version 3.0.0 rejected all of them @Stefan-de-Wit ([#5](https://github.com/QLVR-IT/homeassistant-apps/pull/5))
 
-- Update Zabbix Agent 2 to version 8.0.1 (LTS)
-- Remote commands (`system.run`) are now disabled by default. Enable
-  `allow_remote_commands` if you use them
-- Remove access to the hardware, Docker API, D-Bus, host processes, Supervisor
-  API and Home Assistant API. Docker and systemd items no longer work
+# 3.0.0 (2026-12-24)
 
-## New
+## What’s changed
 
-- Run the agent as an unprivileged user
-- Encryption is optional: leave both PSK options empty to disable it
-- Validate the PSK at startup and hide it in the user interface
-- Active checks are optional
-- Dutch and English descriptions for all options
+## 🚨 Breaking changes
 
-## Update
+- Update Zabbix Agent 2 to version 8.0.1 (LTS) @Stefan-de-Wit ([#3](https://github.com/QLVR-IT/homeassistant-apps/pull/3))
+- Remote commands (`system.run`) are now disabled by default. Enable `allow_remote_commands` if you use them @Stefan-de-Wit ([#3](https://github.com/QLVR-IT/homeassistant-apps/pull/3))
+- Remove access to the hardware, Docker API, D-Bus, host processes, Supervisor API and Home Assistant API. Docker and systemd items no longer work @Stefan-de-Wit ([#3](https://github.com/QLVR-IT/homeassistant-apps/pull/3))
 
-- Update to Home Assistant Community App: Base Image 22.0.0
-- Replace `build.yaml` with the Dockerfile, as required by current Supervisor versions
-- Stop the app when the agent fails, so the Home Assistant watchdog can restart it
+## ✨ New features
 
-# [2.4.0] - 2026-01-07
+- Encryption is optional: leave both PSK options empty to disable it @Stefan-de-Wit ([#3](https://github.com/QLVR-IT/homeassistant-apps/pull/3))
+- Active checks are optional @Stefan-de-Wit ([#3](https://github.com/QLVR-IT/homeassistant-apps/pull/3))
+- Dutch and English descriptions for all options @Stefan-de-Wit ([#3](https://github.com/QLVR-IT/homeassistant-apps/pull/3))
 
-## Update
+## 🚀 Enhancements
 
-- Update to Home Assistant Community Add-on: Base Image 19.0.0
+- Run the agent as an unprivileged user @Stefan-de-Wit ([#3](https://github.com/QLVR-IT/homeassistant-apps/pull/3))
+- Validate the PSK at startup and hide it in the user interface @Stefan-de-Wit ([#3](https://github.com/QLVR-IT/homeassistant-apps/pull/3))
+- Stop the app when the agent fails, so the Home Assistant watchdog can restart it @Stefan-de-Wit ([#3](https://github.com/QLVR-IT/homeassistant-apps/pull/3))
 
-# [2.3.0] - 2025-10-16
+## 🧰 Maintenance
 
-## Update
+- Replace `build.yaml` with the Dockerfile, as required by current Supervisor versions @Stefan-de-Wit ([#3](https://github.com/QLVR-IT/homeassistant-apps/pull/3))
 
-- Update to Home Assistant Community Add-on: Base Image 18.2.1
+## ⬆️ Dependency updates
 
-# [2.2.0] - 2025-09-24
+- ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v22.0.0 @Stefan-de-Wit ([#3](https://github.com/QLVR-IT/homeassistant-apps/pull/3))
 
-## Update
+# 2.4.0 (2026-01-07)
 
-- Update Zabbix Agent2 to version 7.4 from official Zabbix Agent2 Apline image
+## What’s changed
 
-# [2.1.4] - 2025-09-18
+## ⬆️ Dependency updates
 
-## Update
+- ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v19.0.0
 
-- Install Zabbix Agent2 version 7.2 from official Zabbix Agent2 Apline image
-- All the rest based on Home Assistant Community Add-on: Base Image 18.1.1
+# 2.3.0 (2025-10-16)
 
-# [2.0.0] - 2025-05-23
+## What’s changed
 
-## New
+## ⬆️ Dependency updates
 
-- First version based on Home Assistant default Alpine image
+- ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v18.2.1
+
+# 2.2.0 (2025-09-24)
+
+## What’s changed
+
+## ⬆️ Dependency updates
+
+- ⬆️ Update Zabbix Agent 2 to version 7.4, from the official Alpine image
+
+# 2.1.4 (2025-09-18)
+
+## What’s changed
+
+## 🚀 Enhancements
+
+- Install Zabbix Agent 2 version 7.2 from the official Alpine image
+- Base the app on the Home Assistant Community Add-on base image 18.1.1
+
+# 2.0.0 (2025-05-23)
+
+## What’s changed
+
+## ✨ New features
+
+- First version, based on the default Alpine image of Home Assistant

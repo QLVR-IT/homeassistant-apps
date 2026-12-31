@@ -31,6 +31,7 @@ jobs:
       BRANCH: ${{ github.head_ref }}
       GH_TOKEN: ${{ github.token }}
       PR: ${{ github.event.number }}
+      PR_URL: ${{ github.event.pull_request.html_url }}
     steps:
       # The credentials are needed to push the commit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[artipacked]
@@ -41,7 +42,7 @@ jobs:
       - name: Update version and changelog
         id: release
         run: |
-          version=$(.github/scripts/prepare-release.sh "${APP}" "$(git merge-base origin/main HEAD)")
+          version=$(.github/scripts/prepare-release.sh "${APP}" "$(git merge-base origin/main HEAD)" "${PR_URL}")
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
 
       # "[dependabot skip]" lets Dependabot keep updating its own pull request.

@@ -15,21 +15,23 @@ Merging to `main` publishes the version, so this prepares a pull request and nev
    - patch: fix or small update
 3. **Raise `version`** in `config.yaml`, in quotes. One new version per pull request, not per commit.
 4. **For a major version**, add it to `breaking_versions` and keep the older ones. Home Assistant then doesn't install it automatically.
-5. **Write the changelog entry** at the top of `CHANGELOG.md`, in the existing format:
+5. **Write the changelog entry** at the top of `CHANGELOG.md`, in the style of the [community apps](https://github.com/hassio-addons/repository/blob/master/example/CHANGELOG.md). Unlike there, keep all older versions:
 
    ```markdown
-   # [1.2.0] - YYYY-MM-DD
+   # 1.2.0 (YYYY-MM-DD)
 
-   ## Breaking changes
+   ## What’s changed
 
-   ## New
+   ## ✨ New features
 
-   ## Fix
-
-   ## Update
+   - Describe the change @Stefan-de-Wit ([#12](https://github.com/QLVR-IT/homeassistant-apps/pull/12))
    ```
 
-   Leave out empty sections. Describe what the user notices, not how the code changed. With a breaking change, say what the user has to do.
+   Use these categories, in this order, and leave out empty ones: `🚨 Breaking changes`, `✨ New features`, `🐛 Bug fixes`, `🚀 Enhancements`, `🧰 Maintenance`, `📚 Documentation`, `🌎 Translations`, `⬆️ Dependency updates`. Start lines about bugs and dependencies with their emoji too.
+
+   Write the version without brackets or a `v`. Home Assistant searches for `# 1.2.0` to show only what is new since the installed version. The number of the pull request is known after opening it, so add it in a second commit.
+
+   Describe what the user notices, not how the code changed. With a breaking change, say what the user has to do.
 6. **Check that existing settings keep working.** A new required option without a default stops the app from starting after the update. Clean up a removed option at startup, as described in the [options guide](https://contributors.home-assistant.io/apps/guides/options/).
 7. **Compare the documentation** with the change: `DOCS.md`, `README.md` and every file in `translations/`.
 8. **Compare the changed parts with the [guidelines](https://contributors.home-assistant.io/apps/)**. Report a deviation that was already there, but fix it separately.

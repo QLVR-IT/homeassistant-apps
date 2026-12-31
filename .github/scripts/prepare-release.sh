@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Turn updated images in the Dockerfile into a new app version with a changelog.
 # Prints the new version, or nothing when there is nothing to release.
-# Usage: prepare-release.sh <app directory> <git ref to compare with>
+# Usage: prepare-release.sh <app directory> <git ref to compare with> <pull request URL>
 set -euo pipefail
 
 app=$1
 base=$2
+pull_request=$3
 
 # Read the tag of an image from the Dockerfile on stdin
 tag() { sed -nE "s|^FROM $1:([^ @]+).*|\1|p"; }
@@ -27,12 +28,14 @@ for value in "${old_version}" "${old_agent}" "${new_agent}" "${old_image}" "${ne
     [[ -n "${value}" ]] || { echo "Could not read all versions" >&2; exit 1; }
 done
 
+author='@[dependabot[bot]](https://github.com/apps/dependabot)'
+credit="${author} ([#${pull_request##*/}](${pull_request}))"
 changes=()
 if [[ "${new_agent}" != "${old_agent}" ]]; then
-    changes+=("- Update Zabbix Agent 2 to version ${new_agent#alpine-}")
+    changes+=("- ⬆️ Update Zabbix Agent 2 to version ${new_agent#alpine-} ${credit}")
 fi
 if [[ "${new_image}" != "${old_image}" ]]; then
-    changes+=("- Update to Home Assistant Community App: Base Image ${new_image}")
+    changes+=("- ⬆️ Update ghcr.io/hassio-addons/base Docker tag to v${new_image} ${credit}")
 fi
 [[ ${#changes[@]} -gt 0 ]] || exit 0
 
@@ -46,7 +49,10 @@ fi
 
 sed -i "s/^version: .*/version: \"${version}\"/" "${app}/config.yaml"
 {
-    printf '# [%s] - %s\n\n## Update\n\n' "${version}" "$(date -u +%F)"
+    # Home Assistant recognizes "# <version>" and then only shows what is new
+    printf '# %s (%s)\n\n' "${version}" "$(date -u +%F)"
+    # shellcheck disable=SC1112 # the quote is meant to be typographic
+    printf '## What’s changed\n\n## ⬆️ Dependency updates\n\n'
     printf '%s\n' "${changes[@]}"
     echo
     cat "${app}/CHANGELOG.md"
