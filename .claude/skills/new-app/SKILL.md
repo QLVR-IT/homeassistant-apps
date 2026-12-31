@@ -68,5 +68,5 @@ The workflows were written for one app. With a second app, make them shared inst
 1. Go through the guideline pages from step 1 again and compare them with the result. Report every deviation in the pull request.
 2. Run the commands from `CLAUDE.md`. Build for the other architecture with `docker build --platform linux/arm64`, or leave that to GitHub Actions and say so.
 3. Test a wrong configuration, a restart and a failing main process.
-4. Add the app to the root `README.md`, and to `CLAUDE.md` only what can't be learned from the code.
+4. Add the app to the root `README.md`: a block under "Apps" with the version badge, which reads `config.yaml` on `main`, and a row in the license table. Add to `CLAUDE.md` only what can't be learned from the code.
 5. Ask Stefan to test it on a real Home Assistant before the merge: copy the folder to `local_apps` with the Samba or SSH app, then choose **Check for updates** in the app store. List in the pull request what to check, and which permissions the app has and why.
