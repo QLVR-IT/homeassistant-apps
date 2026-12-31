@@ -65,6 +65,7 @@ Claude Code works on GitHub under Stefan's account, so write with care.
 - Don't push to `main`. Merge, release or deploy only when Stefan explicitly asks.
 - Agree on destructive steps first, such as force-push, deleting unmerged branches or data, and rewriting history.
 - No references to AI tools as author in commits, pull requests and issues, so no `Co-Authored-By` or `Generated with`. The opening of comments is the exception.
+- Every app has a label with the name of its folder, such as `zabbix-agent2`. Put it on every issue about that app; an issue about the whole repository gets none.
 - Issues are closed by a merged pull request or by Stefan.
 
 ## Security
