@@ -24,7 +24,7 @@ The apps then appear in the app store of Home Assistant.
 
 Monitor Home Assistant and the machine it runs on with Zabbix 8.0 LTS.
 
-[:books: Documentation](./zabbix-agent2/DOCS.md) · [Changelog](./zabbix-agent2/CHANGELOG.md)
+[:book: Documentation](./zabbix-agent2/DOCS.md) · [Changelog](./zabbix-agent2/CHANGELOG.md)
 
 ## Support
 
