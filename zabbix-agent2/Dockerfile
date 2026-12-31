@@ -1,7 +1,7 @@
 # Official Zabbix agent 2 build, only used as the source of the binary.
 # Keep its Alpine release in line with that of the base image below.
 # changelog: Zabbix Agent 2
-FROM zabbix/zabbix-agent2:alpine-8.0.1 AS zabbix
+FROM zabbix/zabbix-agent2:alpine-8.0.0 AS zabbix
 
 FROM ghcr.io/hassio-addons/base:22.0.0
 
