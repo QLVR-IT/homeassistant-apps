@@ -85,6 +85,9 @@ Without a PSK the connection is not encrypted.
 - The `/` filesystem of the container is stored on the data disk of Home
   Assistant, so its usage reflects that disk.
 - `system.sw.packages.get` and the speed of network interfaces are disabled.
+- An AppArmor profile limits the agent. It cannot read the options of the app, and
+  it can only write to `/tmp`. This also applies to commands started with
+  `allow_remote_commands`.
 - Docker, systemd and S.M.A.R.T. items are not available, because they would
   require elevated access to the host.
 

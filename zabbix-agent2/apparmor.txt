@@ -1,0 +1,48 @@
+#include <tunables/global>
+
+# Home Assistant replaces the name of this profile with the ID of the app
+profile zabbix_agent2 flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+
+  # S6 overlay, Bashio and the service that collects the state of Home Assistant
+  file,
+  network,
+  signal,
+  capability chown,
+  capability dac_override,
+  capability fowner,
+  capability fsetid,
+  capability kill,
+  capability setgid,
+  capability setuid,
+
+  # The agent talks to the network, so it runs in a stricter profile
+  /usr/sbin/zabbix_agent2 cx -> agent,
+
+  profile agent flags=(attach_disconnected,mediate_deleted) {
+    #include <abstractions/base>
+
+    network inet,
+    network inet6,
+    network netlink raw,
+    network unix,
+
+    # Start and stop by S6 overlay
+    signal (receive) peer=*_zabbix_agent2,
+    signal (receive) peer=zabbix_agent2,
+
+    # Items read many files of the system, but never write them
+    /** r,
+    /dev/{null,tty} rw,
+    /tmp/** rwk,
+
+    # Options with the PSK, and the token for the Supervisor API
+    deny /data/** rwklmx,
+    deny /run/{s6,s6-rc*}/** rwklmx,
+
+    # Commands behind items such as system.users.num and homeassistant.info
+    /usr/sbin/zabbix_agent2 mr,
+    /{,usr/}{,s}bin/** ix,
+    /{,usr/}lib/** mr,
+  }
+}
