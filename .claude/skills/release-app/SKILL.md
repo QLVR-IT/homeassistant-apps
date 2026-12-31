@@ -29,6 +29,8 @@ Merging to `main` publishes the version, so this prepares a pull request and nev
 
    Use these categories, in this order, and leave out empty ones: `🚨 Breaking changes`, `✨ New features`, `🐛 Bug fixes`, `🚀 Enhancements`, `🧰 Maintenance`, `📖 Documentation`, `🌎 Translations`, `⬆️ Dependency updates`. Start lines about bugs and dependencies with their emoji too.
 
+   When users have to do something themselves, such as importing a changed template again, say so in the changelog.
+
    Write the version without brackets or a `v`. Home Assistant searches for `# 1.2.0` to show only what is new since the installed version. The number of the pull request is known after opening it, so add it in a second commit.
 
    Describe what the user notices, not how the code changed. With a breaking change, say what the user has to do.

@@ -34,6 +34,32 @@ needs an update or has an app that stopped.
 
 You need a Zabbix 8.0 server or proxy; this app does not contain one.
 
+## Installation
+
+[![Add repository to my Home Assistant][repository-shield]][repository]
+
+1. Click the button above, or go to **Settings > Apps > App store**, open the menu
+   in the top right corner, select **Repositories** and add
+   `https://github.com/QLVR-IT/homeassistant-apps`.
+2. Select **Zabbix Agent 2** in the app store and then **Install**. Home Assistant
+   builds the app on your device, which can take a few minutes.
+3. Enter the address of your Zabbix server under **Configuration** and start the
+   app.
+4. Add Home Assistant as a host in Zabbix. The [documentation][setup] explains
+   this step by step, including encryption.
+
+### Zabbix template
+
+The template monitors Home Assistant itself. Import it once, and again when the
+changelog of the app mentions a change to the template:
+
+1. Download [zabbix-template.yaml][template-file].
+2. In Zabbix, go to **Data collection > Templates** and select **Import**.
+3. Choose the file, keep **Update existing** and **Create new** selected and
+   confirm with **Import**.
+4. The first time, link the template `Home Assistant by Zabbix agent active` to
+   your host. It needs the option `serveractive` in the app.
+
 ## Support
 
 Got a question or found a bug? [Open an issue on GitHub][issues]. Issues are
@@ -55,8 +81,12 @@ license: [AGPL-3.0][zabbix-license].
 [issues]: https://github.com/QLVR-IT/homeassistant-apps/issues
 [license-shield]: https://img.shields.io/badge/license-MIT-blue.svg
 [license]: https://github.com/QLVR-IT/homeassistant-apps/blob/main/LICENSE
+[repository-shield]: https://img.shields.io/badge/Add%20repository%20to%20my-Home%20Assistant-41BDF5?logo=home-assistant&style=for-the-badge
+[repository]: https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FQLVR-IT%2Fhomeassistant-apps
 [screenshot]: https://raw.githubusercontent.com/QLVR-IT/homeassistant-apps/main/zabbix-agent2/images/screenshot.png
+[setup]: https://github.com/QLVR-IT/homeassistant-apps/blob/main/zabbix-agent2/DOCS.md#setup
 [stage-shield]: https://img.shields.io/badge/project%20stage-stable-brightgreen.svg
+[template-file]: https://raw.githubusercontent.com/QLVR-IT/homeassistant-apps/main/zabbix-agent2/zabbix-template.yaml
 [template]: https://github.com/QLVR-IT/homeassistant-apps/blob/main/zabbix-agent2/DOCS.md#monitor-home-assistant-itself
 [version-shield]: https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FQLVR-IT%2Fhomeassistant-apps%2Fmain%2Fzabbix-agent2%2Fconfig.yaml&query=%24.version&prefix=v&label=version&color=blue
 [zabbix-license]: https://www.zabbix.com/license

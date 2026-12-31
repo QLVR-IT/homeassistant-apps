@@ -64,8 +64,9 @@ Follow `zabbix-agent2/README.md`, which has the style of the Home Assistant Comm
 3. One sentence that says what the app does.
 4. A screenshot or other image that shows the result, with an alt text. Make it with invented data in a test environment: no real addresses, host names or data of clients. Keep it below 300 kB.
 5. `## About`: what the software is, what the app adds and the link `:book: Read the full app documentation`.
-6. `## Features`: only what the app really does. Leave installation and options to `DOCS.md`.
-7. `## Support` and `## License`.
+6. `## Features`: only what the app really does.
+7. `## Installation`: the button that adds the repository and a few short steps up to a working app. Add a subheading for what the user has to do outside Home Assistant, such as importing and updating a template. Leave all options and details to `DOCS.md`.
+8. `## Support` and `## License`.
 
 Use full URLs for links and images, because relative ones don't work in Home Assistant, and put them at the end of the file. No sponsor buttons or images, such as GitHub Sponsors or Patreon.
 
