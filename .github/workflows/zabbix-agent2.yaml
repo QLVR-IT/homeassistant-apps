@@ -85,11 +85,23 @@ jobs:
           sudo apparmor_parser --replace "${APP}/apparmor.txt"
           .github/scripts/smoke-test.sh app zabbix_agent2
 
-      - name: Check that AppArmor blocked nothing
-        if: always()
+      - name: Check the AppArmor log
         run: |
-          log=$(sudo journalctl --boot --grep 'apparmor="DENIED".*zabbix_agent2' --output cat || true)
-          [[ "${log}" != *DENIED* ]] || { echo "${log}"; exit 1; }
+          denied() {
+            sudo journalctl --boot --output cat _TRANSPORT=audit + _TRANSPORT=kernel \
+              | grep 'apparmor="DENIED".*zabbix_agent2' || true
+          }
+          log=$(denied)
+          [[ -z "${log}" ]] || { echo "Blocked during the test: ${log}"; exit 1; }
+
+          # Prove that the profile blocks a write, and that it shows up in the log
+          if sudo aa-exec --profile zabbix_agent2//agent -- touch /etc/not-allowed; then
+            echo "The profile allows the agent to write to /etc"; exit 1
+          fi
+          sleep 1
+          log=$(denied)
+          [[ -n "${log}" ]] || { echo "The blocked write is not in the log"; exit 1; }
+          echo "${log}"
 
   # The one check that main requires; release.yaml reports it for updates
   checks:
