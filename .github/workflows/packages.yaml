@@ -15,7 +15,7 @@ concurrency:
 jobs:
   update:
     name: Update packages
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/tmp-packages-test'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -24,7 +24,7 @@ jobs:
     outputs:
       sha: ${{ steps.release.outputs.sha }}
     env:
-      BRANCH: alpine-packages
+      BRANCH: tmp-alpine-packages
       GH_TOKEN: ${{ github.token }}
     steps:
       # The credentials are needed to push the commits
