@@ -46,8 +46,6 @@ jobs:
           title=$(paste --serial --delimiters=, <<< "${releases}")
           echo "title=${title//,/, }" >> "${GITHUB_OUTPUT}"
 
-      # "[dependabot skip]" lets Dependabot keep updating its own pull request.
-      # "[skip actions]" prevents workflow runs that wait for manual approval.
       - name: Commit
         id: commit
         if: steps.release.outputs.title
@@ -56,42 +54,15 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit --all --message "Release ${TITLE} [dependabot skip] [skip actions]"
-          git push origin "HEAD:${BRANCH}"
-          gh api --silent --method PATCH "repos/${GITHUB_REPOSITORY}/pulls/${PR}" \
-            --field title="${TITLE}"
-          sha=$(git rev-parse HEAD)
-          echo "sha=${sha}" >> "${GITHUB_OUTPUT}"
-          gh api --silent "repos/${GITHUB_REPOSITORY}/statuses/${sha}" \
-            --field state=pending --field context="Checks" \
-            --field target_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          .github/scripts/commit-release.sh "${BRANCH}" "${PR}" "${TITLE}"
 
-  # The commit does not start the checks by itself, so run them here
   check:
     name: Check
     needs: release
     if: needs.release.outputs.sha
     permissions:
       contents: read
-    uses: ./.github/workflows/ci.yaml
-    with:
-      ref: ${{ needs.release.outputs.sha }}
-
-  # Show the result on the new commit in the pull request
-  report:
-    name: Report
-    needs: [release, check]
-    if: always() && needs.release.outputs.sha
-    runs-on: ubuntu-latest
-    permissions:
       statuses: write
-    steps:
-      - name: Set commit status
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SHA: ${{ needs.release.outputs.sha }}
-          STATE: ${{ needs.check.result == 'success' && 'success' || 'failure' }}
-        run: |
-          gh api --silent "repos/${GITHUB_REPOSITORY}/statuses/${SHA}" \
-            --field state="${STATE}" --field context="Checks" \
-            --field target_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+    uses: ./.github/workflows/release-checks.yaml
+    with:
+      sha: ${{ needs.release.outputs.sha }}

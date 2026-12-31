@@ -21,6 +21,11 @@ images() {
     '
 }
 
+# List the Alpine packages of a Dockerfile as "<package>>=<version>"
+packages() {
+    grep -oE '"[a-z0-9._+-]+>=[^"]+"' | tr -d '"' || true
+}
+
 # Print the version in an image tag, without a prefix such as "alpine-"
 tag_version() {
     [[ "${1##*:}" =~ [0-9]+(\.[0-9]+)* ]] || {
@@ -32,7 +37,7 @@ tag_version() {
 
 release() {
     local app=$1 dockerfile config_version version level=patch changes=()
-    local old new image name old_version new_version major minor patch index
+    local old old_packages new image name old_version new_version major minor patch index
 
     config_version=$(git show "${base}:${app}/config.yaml" | app_version)
     [[ -n "${config_version}" ]] || {
@@ -43,6 +48,7 @@ release() {
     [[ "$(app_version < "${app}/config.yaml")" == "${config_version}" ]] || return 0
 
     dockerfile=$(git show "${base}:${app}/Dockerfile")
+    old_packages=$(packages <<< "${dockerfile}")
     mapfile -t old < <(images <<< "${dockerfile}")
     mapfile -t new < <(images < "${app}/Dockerfile")
     [[ ${#new[@]} -gt 0 && ${#new[@]} -eq ${#old[@]} ]] || {
@@ -68,6 +74,13 @@ release() {
             changes+=("- ⬆️ Update ${image%:*} Docker tag to v${new_version} ${credit}")
         fi
     done
+    while read -r name; do
+        # Skip packages that did not change or are new
+        if ! grep -qxF "${name}" <<< "${old_packages}" \
+            && grep -qF "${name%%>=*}>=" <<< "${old_packages}"; then
+            changes+=("- ⬆️ Update ${name%%>=*} to version ${name#*>=} to fix security issues ${credit}")
+        fi
+    done < <(packages < "${app}/Dockerfile")
     [[ ${#changes[@]} -gt 0 ]] || return 0
 
     IFS=. read -r major minor patch <<< "${config_version}"

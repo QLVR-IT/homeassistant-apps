@@ -6,7 +6,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # Used by release.yaml
+  # Used by release-checks.yaml
   workflow_call:
     inputs:
       ref:
@@ -112,7 +112,7 @@ jobs:
           PROFILE: ${{ steps.apparmor.outputs.profile }}
         run: .github/scripts/check-apparmor-log.sh "${PROFILE}"
 
-  # The one check that main requires; release.yaml reports it for updates
+  # The one check that main requires; release-checks.yaml reports it for updates
   checks:
     name: Checks
     needs: [apps, lint, lint-app, build]

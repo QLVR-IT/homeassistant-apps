@@ -35,7 +35,7 @@ The linter for `config.yaml` only runs in GitHub Actions.
 - **Secure by default.** Risky options are off, secrets use the `password` type and never appear in logs.
 - **Only `amd64` and `aarch64`.** Home Assistant no longer supports the other architectures.
 - **No `build.yaml`**, because it is deprecated. Base images are in the `Dockerfile` with an exact version, so Dependabot can update them.
-- **Alpine packages have no version.** This deviates from the example app. Alpine removes old versions, and a pinned one would then break the build on the devices of users.
+- **Alpine packages have a minimum version**, such as `"pcre2>=10.49-r0"`, not an exact one. This deviates from the example app. Alpine removes old versions, and an exact one would then break the build on the devices of users. `packages.yaml` raises the minimum every week if there is a security fix, and proposes a new version of the app. Packages in the base image are updated with the base image, by Dependabot.
 - **Services use s6-rc** in `rootfs/etc/s6-overlay/s6-rc.d/`, with `init: false`. Not the old `services.d` or `cont-init.d`.
 - **When the main process fails, the container stops**, so Home Assistant notices it and can restart the app.
 - **Never change the `slug` of a released app.** For Home Assistant that is a different app, and users lose their settings.
