@@ -84,6 +84,8 @@ This repository is public, including its history, issues and comments.
 
 Everything in this repository is in English: code, documentation, issues, pull requests, comments and commit messages. The exception is `translations/nl.yaml`: every app has English and Dutch translations. Talk to Stefan in Dutch.
 
+Every app has a `README.md` in the same style, with badges below the title and a screenshot. The `new-app` skill describes it. Update the README and the screenshot when a change makes them wrong.
+
 Use :book: (`:book:` or 📖) as the emoji for documentation, never :books:.
 
 ## Keeping this file up to date

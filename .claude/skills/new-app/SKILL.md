@@ -38,7 +38,8 @@ Home Assistant silently ignores unknown keys, so a typo or an outdated key goes 
 | `Dockerfile` | Exact versions in `FROM`, no `latest`. Must build on both architectures. No own `ENTRYPOINT`. |
 | `rootfs/` | Services in `etc/s6-overlay/s6-rc.d/<service>/`, enabled by an empty file in `etc/s6-overlay/user-bundles.d/user/contents.d/`. |
 | `translations/en.yaml`, `nl.yaml` | A name and description for every option, and for every port under `network`. |
-| `README.md` | Short introduction for the app store. |
+| `README.md` | Introduction for the app store and GitHub, in the style described below. |
+| `images/screenshot.png` | Shows what the app does, for the README. |
 | `DOCS.md` | Installation, every option with an example, limitations, where to get help, the licence, and why the app needs any extra access. |
 | `CHANGELOG.md` | Newest version on top, in the format from the `release-app` skill. |
 | `icon.png`, `logo.png` | Icon 128 x 128, logo about 250 x 100. Ask Stefan for them; don't use a trademark without checking its terms. |
@@ -54,6 +55,20 @@ Points to get right:
 - **Failure**: add a `finish` script that stops the container when the program crashes and keeps the exit code of the first service that failed.
 - **Licence**: only copy code from another project if its licence allows it, and keep its notice.
 
+### README of the app
+
+Follow `zabbix-agent2/README.md`, which has the style of the Home Assistant Community Apps. In this order:
+
+1. Title `# Home Assistant App: <name>`.
+2. Badges directly below it: version (read from `config.yaml` on `main`), project stage (the same as `stage` in `config.yaml`), license, CI, supported architectures and last commit. Keep the badges of one row on one line, or some viewers put them below each other.
+3. One sentence that says what the app does.
+4. A screenshot or other image that shows the result, with an alt text. Make it with invented data in a test environment: no real addresses, host names or data of clients. Keep it below 300 kB.
+5. `## About`: what the software is, what the app adds and the link `:book: Read the full app documentation`.
+6. `## Features`: only what the app really does. Leave installation and options to `DOCS.md`.
+7. `## Support` and `## License`.
+
+Use full URLs for links and images, because relative ones don't work in Home Assistant, and put them at the end of the file. No sponsor buttons or images, such as GitHub Sponsors or Patreon.
+
 ## 3. Add it to the automation
 
 CI finds every folder with a `config.yaml` by itself. Run `.github/scripts/check-apps.sh` to see what is missing, and add:
@@ -61,7 +76,6 @@ CI finds every folder with a `config.yaml` by itself. Run `.github/scripts/check
 - `.github/tests/<app>.sh <image> [AppArmor profile]`: a test that proves the app does its job, not only that it starts. `fake-supervisor.py` in the same folder answers for the Supervisor and takes the options of the app as JSON in `OPTIONS`. With an AppArmor profile, the test has to try to write `/etc/not-allowed` under the profile of the main process, because `check-apparmor-log.sh` uses that to prove that the profile works.
 - `.github/dependabot.yml`: a `docker` entry of its own for the new folder, so that the app gets its own pull requests. Add an `ignore` rule if the software has to stay on a certain release.
 - `Dockerfile`: a comment `# changelog: <name>` directly above a `FROM` gives that image a readable name in the changelog.
-
 - `Dockerfile`: Alpine packages with a minimum version in quotes, `"<package>>=<version>"`. Only packages named like this are checked for security fixes, so also name libraries that matter and would otherwise come along as a dependency.
 
 `release.yaml` then turns updates of the images into new versions of the app.
