@@ -33,7 +33,7 @@ The linter for `config.yaml` only runs in GitHub Actions.
 - **As little access as possible.** Every permission in `config.yaml` needs a reason in a comment. Ask Stefan before adding `full_access`, `docker_api`, `privileged`, `host_*`, `homeassistant_api` or a higher `hassio_role`.
 - **Run the main process as an unprivileged user** where possible, without the Supervisor token if it doesn't need it.
 - **Secure by default.** Risky options are off, secrets use the `password` type and never appear in logs.
-- **Poznote has its own port instead of ingress.** This deviates from the guidelines. Poznote uses absolute paths everywhere and does not support a subpath, and links to shared notes have to work without Home Assistant.
+- **Poznote has its own port instead of ingress.** This deviates from the guidelines. Poznote does not support a subpath. A workaround is possible, but Stefan decided against it: an update of Poznote could break it without a clear error, such as changes to notes that are not saved. Links to shared notes also have to work without Home Assistant. See issue #36.
 - **Only `amd64` and `aarch64`.** Home Assistant no longer supports the other architectures.
 - **No `build.yaml`**, because it is deprecated. Base images are in the `Dockerfile` with an exact version, so Dependabot can update them.
 - **Alpine packages have a minimum version**, such as `"pcre2>=10.49-r0"`, not an exact one. This deviates from the example app. Alpine removes old versions, and an exact one would then break the build on the devices of users. `packages.yaml` raises the minimum every week if there is a security fix, and proposes a new version of the app. Packages in the base image are updated with the base image, by Dependabot.
