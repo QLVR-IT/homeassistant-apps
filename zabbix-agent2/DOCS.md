@@ -106,3 +106,10 @@ Ask questions and report bugs in the
 [issues on GitHub](https://github.com/QLVR-IT/homeassistant-apps/issues). Include
 the version of the app and its log, but remove addresses and host names first.
 These issues are public.
+
+## License
+
+This app is available under the
+[MIT License](https://github.com/QLVR-IT/homeassistant-apps/blob/main/LICENSE).
+It contains Zabbix agent 2, which has its own license:
+[AGPL-3.0](https://www.zabbix.com/license).

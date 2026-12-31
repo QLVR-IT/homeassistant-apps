@@ -9,3 +9,8 @@ Apps (formerly add-ons) for Home Assistant, maintained by QLVR-IT.
 ### [Zabbix Agent 2](./zabbix-agent2)
 
 Monitor Home Assistant and the machine it runs on with Zabbix 8.0 LTS.
+
+## License
+
+MIT, see [LICENSE](./LICENSE). The software inside an app has its own license, see the
+documentation of that app.
