@@ -1,5 +1,16 @@
 # Home Assistant App: Zabbix Agent 2
 
+## Installation
+
+1. In Home Assistant, go to **Settings > Apps > App store**, open the menu in the
+   top right corner and select **Repositories**.
+2. Add `https://github.com/QLVR-IT/homeassistant-apps`.
+3. Select **Zabbix Agent 2** and then **Install**. Home Assistant builds the app on
+   your device, which can take a few minutes.
+
+You need a Zabbix 8.0 server or proxy that can reach Home Assistant, or that Home
+Assistant can reach.
+
 ## Setup
 
 1. Generate a pre-shared key on any Linux machine:
@@ -76,3 +87,22 @@ Without a PSK the connection is not encrypted.
 - `system.sw.packages.get` and the speed of network interfaces are disabled.
 - Docker, systemd and S.M.A.R.T. items are not available, because they would
   require elevated access to the host.
+
+## Access
+
+The app asks for two kinds of access that Home Assistant shows on the app page:
+
+- **Host network** (`host_network`): the agent reports the network interfaces of
+  the host, and accepts passive checks on TCP port 10050. Only the addresses in
+  `server` may query it.
+- **Supervisor API** (`hassio_api`): reads the state of Home Assistant, the
+  Supervisor and apps. The app has the default role, which cannot change
+  anything. The agent itself, which talks to the network, does not get the token
+  for this API.
+
+## Support
+
+Ask questions and report bugs in the
+[issues on GitHub](https://github.com/QLVR-IT/homeassistant-apps/issues). Include
+the version of the app and its log, but remove addresses and host names first.
+These issues are public.

@@ -14,7 +14,10 @@ Only deviate when Stefan agrees, and write the deviation and its reason under "F
 
 Run from the root of the repository. Only Docker is needed.
 
-- Lint shell scripts: `git ls-files '*.sh' '*/rootfs/*' | xargs grep -lE '^#!.*bash' | xargs docker run --rm -v "$PWD:/mnt:ro" koalaman/shellcheck:stable`
+- Lint shell scripts: `git ls-files '*.sh' '*/rootfs/*' | xargs grep -lE '^#!.*bash' | xargs docker run --rm -v "$PWD:/mnt:ro" koalaman/shellcheck:v0.12.0`
+- Lint Dockerfiles: `docker run --rm -i hadolint/hadolint < <app>/Dockerfile`
+- Lint YAML: `docker run --rm -v "$PWD:/repo:ro" -w /repo python:3-alpine sh -c 'pip install -q yamllint && yamllint .'`
+- Lint workflows: `docker run --rm -v "$PWD:/repo:ro" -w /repo ghcr.io/zizmorcore/zizmor:1.34.0 --min-severity medium .`
 - Build: `docker build --tag <app> <app folder>`
 - Test `zabbix-agent2`: `.github/scripts/smoke-test.sh <image>`, which starts the app with a fake Supervisor
 
@@ -34,6 +37,7 @@ The linter for `config.yaml` only runs in GitHub Actions.
 - **Secure by default.** Risky options are off, secrets use the `password` type and never appear in logs.
 - **Only `amd64` and `aarch64`.** Home Assistant no longer supports the other architectures.
 - **No `build.yaml`**, because it is deprecated. Base images are in the `Dockerfile` with an exact version, so Dependabot can update them.
+- **Alpine packages have no version.** This deviates from the example app. Alpine removes old versions, and a pinned one would then break the build on the devices of users.
 - **Services use s6-rc** in `rootfs/etc/s6-overlay/s6-rc.d/`, with `init: false`. Not the old `services.d` or `cont-init.d`.
 - **When the main process fails, the container stops**, so Home Assistant notices it and can restart the app.
 - **Never change the `slug` of a released app.** For Home Assistant that is a different app, and users lose their settings.

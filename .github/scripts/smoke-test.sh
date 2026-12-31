@@ -30,7 +30,7 @@ docker run --detach --name smoke-supervisor --network smoke \
     --network-alias supervisor --env PSK="${psk}" \
     --volume "${scripts}/fake-supervisor.py:/fake-supervisor.py:ro" \
     python:3-alpine python -u /fake-supervisor.py > /dev/null
-until docker logs smoke-supervisor 2>&1 | grep -q ready; do sleep 1; done
+until grep -q ready <<< "$(docker logs smoke-supervisor 2>&1)"; do sleep 1; done
 docker run --detach --name smoke-app --network smoke \
     --env SUPERVISOR_TOKEN=token "${image}" > /dev/null
 
