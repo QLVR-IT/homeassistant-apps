@@ -79,6 +79,12 @@ CI finds every folder with a `config.yaml` by itself. Run `.github/scripts/check
 - `Dockerfile`: a comment `# changelog: <name>` directly above a `FROM` gives that image a readable name in the changelog.
 - `Dockerfile`: Alpine packages with a minimum version in quotes, `"<package>>=<version>"`. Only packages named like this are checked for security fixes, so also name libraries that matter and would otherwise come along as a dependency.
 
+Also create the label for issues about the app, with the name of its folder, if it doesn't exist yet. `check-apps.sh` doesn't check this:
+
+```bash
+gh api repos/QLVR-IT/homeassistant-apps/labels -f name=<app> -f color=5319E7 -f description="<name> app"
+```
+
 `release.yaml` then turns updates of the images into new versions of the app.
 
 ## 4. Test and finish
