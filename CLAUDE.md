@@ -14,10 +14,7 @@ Only deviate when Stefan agrees, and write the deviation and its reason under "F
 
 Run from the root of the repository. Only Docker is needed.
 
-- Lint shell scripts: `git ls-files '*.sh' '*/rootfs/*' | xargs grep -lE '^#!.*bash' | xargs docker run --rm -v "$PWD:/mnt:ro" koalaman/shellcheck:v0.12.0`
-- Lint Dockerfiles: `docker run --rm -i hadolint/hadolint < <app>/Dockerfile`
-- Lint YAML: `docker run --rm -v "$PWD:/repo:ro" -w /repo python:3-alpine sh -c 'pip install -q yamllint && yamllint .'`
-- Lint workflows: `docker run --rm -v "$PWD:/repo:ro" -w /repo ghcr.io/zizmorcore/zizmor:1.34.0 --min-severity medium .`
+- Lint shell scripts, Dockerfiles, YAML and workflows: `.github/scripts/lint.sh`, in the versions from `.github/tools`
 - Build: `docker build --tag <app> <app folder>`
 - Test: `.github/tests/<app>.sh <image>`, which starts the app with a fake Supervisor
 - Check that every app is part of the automation: `.github/scripts/check-apps.sh`

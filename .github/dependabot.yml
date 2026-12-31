@@ -1,13 +1,33 @@
 version: 2
-updates:
-  - package-ecosystem: github-actions
-    directory: /
+
+# Tools that only CI uses, together in one pull request. These updates do not
+# release a new version of an app.
+multi-ecosystem-groups:
+  ci:
     schedule:
       interval: monthly
     assignees: [Stefan-de-Wit]
-    groups:
-      github-actions:
-        patterns: ["*"]
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: ci
+  - package-ecosystem: docker
+    directory: /.github/tools
+    patterns: ["*"]
+    multi-ecosystem-group: ci
+    ignore:
+      # Same release as the agent
+      - dependency-name: zabbix/zabbix-server-pgsql
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+  - package-ecosystem: pip
+    directory: /.github/tools
+    patterns: ["*"]
+    multi-ecosystem-group: ci
+
   # One entry per app, so that every app gets its own pull request. release.yaml
   # turns it into a new version of the app.
   - package-ecosystem: docker
