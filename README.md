@@ -32,7 +32,7 @@ Monitor Home Assistant and the machine it runs on with Zabbix 8.0 LTS.
 
 Take notes, manage tasks and write documentation on your own server.
 
-[:book: Documentation](./poznote/DOCS.md) · [Changelog](./poznote/CHANGELOG.md)
+[📖 Documentation](./poznote/DOCS.md) · [Changelog](./poznote/CHANGELOG.md)
 
 ## Support
 

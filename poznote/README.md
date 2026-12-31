@@ -17,7 +17,7 @@ and tags.
 This app runs Poznote on your Home Assistant device. Your notes stay there, and are
 part of the backups of Home Assistant.
 
-[:book: Read the full app documentation][docs]
+[📖 Read the full app documentation][docs]
 
 ## Features
 
