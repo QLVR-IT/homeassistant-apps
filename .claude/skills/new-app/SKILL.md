@@ -1,0 +1,72 @@
+---
+name: new-app
+description: Add a new Home Assistant app (add-on) to this repository, from design to CI. Use when creating, scaffolding or porting an app, or when wrapping existing software or a Docker image as an app.
+argument-hint: "[app name]"
+---
+
+# Add a new app
+
+The [Home Assistant app guidelines](https://contributors.home-assistant.io/apps/) decide how an app is built. Use these examples next to them, and follow the guidelines where an example differs:
+
+- [hassio-addons/app-example](https://github.com/hassio-addons/app-example): a complete, maintained app that the guidelines explain step by step in [Build a real app](https://contributors.home-assistant.io/apps/build-a-real-app/). Look here first for services, scripts, options and linting. Its release process is specific to that project. Keep its MIT notice when copying substantial parts.
+- `zabbix-agent2/` in this repository: for our own style, tests and automatic updates. Don't copy its permissions, which are specific to that app.
+
+## 1. Settle the design
+
+Find out, and ask Stefan only what the issue and the upstream documentation don't answer:
+
+- What does the app do, and does an existing app already do it well?
+- Where does the software come from: an official image, an Alpine package or a release download? Does it support `amd64` and `aarch64`, and does its licence allow this use?
+- Does it have a web interface? Then use ingress.
+- Which data has to survive a restart or update?
+- Which access does it really need?
+
+Read these pages before writing files, plus the guide for anything special such as hardware or ingress:
+
+- [Configuration](https://contributors.home-assistant.io/apps/reference/configuration/) and [options](https://contributors.home-assistant.io/apps/guides/options/)
+- [Dockerfile](https://contributors.home-assistant.io/apps/guides/dockerfile/) and [S6 overlay](https://contributors.home-assistant.io/apps/guides/s6-overlay/)
+- [Security](https://contributors.home-assistant.io/apps/guides/security/) and [security rating](https://contributors.home-assistant.io/apps/reference/security-rating/)
+- [Presentation](https://contributors.home-assistant.io/apps/guides/presentation/)
+
+Home Assistant silently ignores unknown keys, so a typo or an outdated key goes unnoticed.
+
+## 2. Create the files
+
+| File | Notes |
+| --- | --- |
+| `config.yaml` | `name`, `version`, `slug`, `description` and `arch` are required. Put the version in quotes. |
+| `Dockerfile` | Exact versions in `FROM`, no `latest`. Must build on both architectures. No own `ENTRYPOINT`. |
+| `rootfs/` | Services in `etc/s6-overlay/s6-rc.d/<service>/`, enabled by an empty file in `etc/s6-overlay/user-bundles.d/user/contents.d/`. |
+| `translations/en.yaml`, `nl.yaml` | A name and description for every option, and for every port under `network`. |
+| `README.md` | Short introduction for the app store. |
+| `DOCS.md` | Installation, every option with an example, limitations, where to get help, the licence, and why the app needs any extra access. |
+| `CHANGELOG.md` | Newest version on top, in the format from the `release-app` skill. |
+| `icon.png`, `logo.png` | Icon 128 x 128, logo about 250 x 100. Ask Stefan for them; don't use a trademark without checking its terms. |
+| `apparmor.txt` | Preferred. Contains one profile, named after the slug. Test it: a profile that is too strict breaks the app. |
+
+Points to get right:
+
+- **Slug**: choose it carefully, it can't change after the release.
+- **Options**: validate them at startup and stop with a clear message. Optional ones end in `?` in `schema`.
+- **Services**: scripts are executable, start with `#!/command/with-contenv bashio`, and start the program in the foreground with `exec`. Every service depends on `base`, directly or through another service. Put setup and option checks in a oneshot.
+- **Data**: only `/data` and mapped folders survive an update. Exclude caches with `backup_exclude`, and use `backup: cold` for a database that can't be copied while it runs.
+- **Ingress**: accept connections only from `172.30.32.2`, use relative URLs and don't ask for a login. See the [ingress guide](https://contributors.home-assistant.io/apps/guides/ingress/).
+- **Failure**: add a `finish` script that stops the container when the program crashes and keeps the exit code of the first service that failed.
+- **Licence**: only copy code from another project if its licence allows it, and keep its notice.
+
+## 3. Extend the automation
+
+The workflows were written for one app. With a second app, make them shared instead of copying them:
+
+- `.github/workflows/zabbix-agent2.yaml`: lint, build and test every app, for example with a matrix. Rename it to something general, and update the reference in `release.yaml`. Keep exactly one final job named `Checks` that depends on all others, because `main` requires that check. Two workflows that each report `Checks` can hide a failure.
+- `.github/scripts/smoke-test.sh` and `fake-supervisor.py`: written for Zabbix. Give the new app its own test that proves it does its job, not only that it starts. Share the fake Supervisor where that keeps things simple.
+- `.github/dependabot.yml`: add a `docker` entry for the new folder.
+- `.github/workflows/release.yaml` and `.github/scripts/prepare-release.sh`: the path, app name and image names are fixed to Zabbix. Make them general, or leave the new app out and say in the pull request that its updates need the `release-app` skill.
+
+## 4. Test and finish
+
+1. Go through the guideline pages from step 1 again and compare them with the result. Report every deviation in the pull request.
+2. Run the commands from `CLAUDE.md`. Build for the other architecture with `docker build --platform linux/arm64`, or leave that to GitHub Actions and say so.
+3. Test a wrong configuration, a restart and a failing main process.
+4. Add the app to the root `README.md`, and to `CLAUDE.md` only what can't be learned from the code.
+5. Ask Stefan to test it on a real Home Assistant before the merge: copy the folder to `local_apps` with the Samba or SSH app, then choose **Check for updates** in the app store. List in the pull request what to check, and which permissions the app has and why.
