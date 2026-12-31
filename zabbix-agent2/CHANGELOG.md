@@ -1,3 +1,10 @@
+# [3.2.0] - 2026-12-31
+
+## New
+
+- Add an AppArmor profile, which limits what the agent can read, write and run.
+  Remote commands are limited by it too: they can only write to `/tmp`
+
 # [3.1.0] - 2026-12-24
 
 ## New

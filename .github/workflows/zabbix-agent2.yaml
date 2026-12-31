@@ -81,7 +81,15 @@ jobs:
         run: docker build --tag app "${APP}"
 
       - name: Test image
-        run: .github/scripts/smoke-test.sh app
+        run: |
+          sudo apparmor_parser --replace "${APP}/apparmor.txt"
+          .github/scripts/smoke-test.sh app zabbix_agent2
+
+      - name: Check that AppArmor blocked nothing
+        if: always()
+        run: |
+          log=$(sudo journalctl --boot --grep 'apparmor="DENIED".*zabbix_agent2' --output cat || true)
+          [[ "${log}" != *DENIED* ]] || { echo "${log}"; exit 1; }
 
   # The one check that main requires; release.yaml reports it for updates
   checks:

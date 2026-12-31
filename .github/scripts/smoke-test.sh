@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # Start the app with a fake Supervisor and query the agent like Zabbix does.
-# Usage: smoke-test.sh <app image>
+# Usage: smoke-test.sh <app image> [loaded AppArmor profile]
 set -euo pipefail
 
 image=$1
+profile=${2:-}
+options=()
+[[ -z "${profile}" ]] || options=(--security-opt "apparmor=${profile}")
 psk=$(openssl rand -hex 32)
 scripts=$(cd "$(dirname "$0")" && pwd)
 
@@ -32,15 +35,50 @@ docker run --detach --name smoke-supervisor --network smoke \
     python:3-alpine python -u /fake-supervisor.py > /dev/null
 until grep -q ready <<< "$(docker logs smoke-supervisor 2>&1)"; do sleep 1; done
 docker run --detach --name smoke-app --network smoke \
-    --env SUPERVISOR_TOKEN=token "${image}" > /dev/null
+    --env SUPERVISOR_TOKEN=token "${options[@]}" "${image}" > /dev/null
+
+fail() {
+    echo "$1" >&2
+    exit 1
+}
 
 for _ in {1..20}; do
     info=$(get homeassistant.info 2>&1) || true
     if jq -e '.core.online == 1 and .apps[0].down == 1' <<< "${info}" > /dev/null 2>&1; then
-        echo "Agent $(get agent.version) reports: ${info}"
-        exit 0
+        break
     fi
+    info="No valid answer from the agent: ${info}"
     sleep 2
 done
-echo "No valid answer from the agent: ${info}" >&2
-exit 1
+[[ "${info}" != "No valid"* ]] || fail "${info}"
+echo "Agent $(get agent.version) reports: ${info}"
+
+# A selection of what the Linux template uses
+for item in agent.ping kernel.maxfiles kernel.maxproc net.if.discovery \
+    proc.num system.boottime system.cpu.discovery 'system.cpu.load[all,avg1]' \
+    system.hostname system.localtime system.sw.arch system.sw.os \
+    system.uname system.uptime system.users.num \
+    'vfs.file.cksum[/etc/passwd,sha256]' 'vfs.file.contents[/proc/meminfo]' \
+    vfs.fs.get vm.memory.size; do
+    # The agent starts collecting CPU data after the first request
+    for _ in {1..5}; do
+        value=$(get "${item}" 2>&1) || true
+        [[ -z "${value}" || "${value}" == *ZBX_NOTSUPPORTED* ]] || continue 2
+        sleep 1
+    done
+    fail "${item} has no value: ${value}"
+done
+echo "All items have a value"
+
+if [[ -n "${profile}" ]]; then
+    # shellcheck disable=SC2016 # expanded in the container
+    confined=$(docker exec smoke-app sh -c \
+        'cat "/proc/$(pgrep -o -x zabbix_agent2)/attr/current"')
+    [[ "${confined}" == "${profile}//agent (enforce)" ]] \
+        || fail "The agent runs with profile: ${confined}"
+    echo "The agent runs with profile: ${confined}"
+fi
+
+docker stop --time 20 smoke-app > /dev/null
+status=$(docker inspect --format '{{.State.ExitCode}}' smoke-app)
+[[ "${status}" -eq 0 ]] || fail "The app stopped with exit code ${status}"
