@@ -4,7 +4,7 @@
 
 ## 🐛 Bug fixes
 
-- 🐛 Accept AI assistants that connect to the MCP server by name, such as `mcp.example.com` or `homeassistant.local`. They got the error HTTP 421 @Stefan-de-Wit
+- 🐛 Accept AI assistants that connect to the MCP server by name, such as `mcp.example.com` or `homeassistant.local`. They got the error HTTP 421 @Stefan-de-Wit ([#42](https://github.com/QLVR-IT/homeassistant-apps/pull/42))
 
 # 1.0.0 (2026-12-31)
 
