@@ -10,6 +10,9 @@ fi
 
 bashio::log.info "Starting the MCP server..."
 # Only nginx can reach this port; it adds HTTPS and listens on port 8045
+# The check of the host name only accepts localhost, so it refuses the address that
+# assistants use. It is for servers without authentication, and this one always has it.
 exec s6-envdir /run/poznote/env env -u SUPERVISOR_TOKEN -u HASSIO_TOKEN HOME=/tmp \
+    FASTMCP_HTTP_HOST_ORIGIN_PROTECTION=false \
     s6-setuidgid www-data /usr/local/bin/python3.12 -B -m poznote_mcp.server \
     serve --host=127.0.0.1 --port=8046

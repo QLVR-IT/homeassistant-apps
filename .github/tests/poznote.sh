@@ -61,7 +61,7 @@ request() {
         "$@" "${scheme}://localhost:8040${path}"
 }
 
-# Call the MCP server: mcp <case> <method> <parameters as JSON> [curl options]
+# Call the MCP server by name, like an assistant: mcp <case> <method> <parameters as JSON> [curl options]
 mcp() {
     local name=$1 body scheme=http
     [[ "${name}" != https ]] || scheme=https
@@ -69,6 +69,7 @@ mcp() {
         '{jsonrpc: "2.0", id: 1, method: $method, params: $params}')
     shift 3
     docker exec "poznote-${name}" curl --silent --show-error --insecure --max-time 20 \
+        --header "Host: mcp.example.com" \
         --header "Content-Type: application/json" \
         --header "Accept: application/json, text/event-stream" \
         "$@" --data "${body}" "${scheme}://localhost:8045/mcp" | sed 's/^data: //; /^event: /d'
@@ -196,7 +197,7 @@ echo "The MCP server works, only with the token"
 
 status=$(mcp public tools/list '{}' --output /dev/null --write-out '%{http_code}')
 [[ "${status}" == 401 ]] || fail "The MCP server answers ${status} without signing in"
-metadata=$(docker exec poznote-public curl --silent \
+metadata=$(docker exec poznote-public curl --silent --header "Host: mcp.example.com" \
     http://localhost:8045/.well-known/oauth-protected-resource/mcp)
 [[ "$(jq -r .resource <<< "${metadata}")" == https://mcp.example.com/mcp ]] \
     || fail "The MCP server does not offer signing in: ${metadata}"
