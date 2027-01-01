@@ -1,6 +1,6 @@
 # https://developers.home-assistant.io/docs/apps/configuration
 name: Poznote
-version: "1.0.0"
+version: "1.0.1"
 slug: poznote
 description: Take notes, manage tasks and write documentation on your own server
 url: https://github.com/QLVR-IT/homeassistant-apps/tree/main/poznote
